@@ -169,12 +169,6 @@
   <div class="wrap finder__wrap">
     <h2 class="mega reveal">Every build.<br><span>Every detail.</span></h2>
 
-    <div class="toggle reveal" role="tablist" aria-label="Search type">
-      <span class="toggle__thumb" aria-hidden="true"></span>
-      <button role="tab" aria-selected="true" data-mode="parts" class="is-on">Parts</button>
-      <button role="tab" aria-selected="false" data-mode="services">Services</button>
-    </div>
-
     <form class="search reveal" id="searchForm" autocomplete="off" novalidate>
       <button class="search__clear" id="searchClear" type="button" hidden>Clear <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
       <div class="search__field">
@@ -204,6 +198,13 @@
           <h3 class="results__title" id="resultsTitle"></h3>
         </div>
         <button class="pill pill--light" id="resultsClear">Change vehicle</button>
+      </div>
+      <div class="results__mode">
+        <div class="toggle" role="tablist" aria-label="Show parts or services for this car">
+          <span class="toggle__thumb" aria-hidden="true"></span>
+          <button role="tab" aria-selected="true" data-mode="parts" class="is-on">Parts</button>
+          <button role="tab" aria-selected="false" data-mode="services">Services</button>
+        </div>
       </div>
       <div class="viewer" id="viewer" hidden>
         <div class="viewer__stage" id="viewerStage" tabindex="0" aria-label="360 degree car view. Drag or use arrow keys to rotate.">
