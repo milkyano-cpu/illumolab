@@ -58,7 +58,12 @@
   };
   function escH(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   // Shopify: the design's files live in the theme as cx-<folder>-<name>; store photos are full CDN links
-  const src = x => /^(https?:)?\/\//.test(x) ? x : window.cx.assets + 'cx-' + x.replace(/^assets\//, '').replace(/\//g, '-');
+  // a theme photo is asked for at the width it's shown (Shopify resizes it and serves WebP); w = 0 keeps the full file
+  const src = (x, w = 640) => {
+    if (/^(https?:)?\/\//.test(x)) return x;
+    const u = window.cx.assets + 'cx-' + x.replace(/^assets\//, '').replace(/\//g, '-');
+    return w && /\.(jpe?g|png|webp)$/i.test(u) ? u + '?width=' + w : u;
+  };
   const ROOT = window.cx.root || '/', PAGE_T = window.cx.template || 'index';
   // the page title Shopify gave this page (the store's SEO title); other views get their own as you move around
   // the cart and 404 pages are theme sections (cx-cart, cx-404) printed where the home page would be: there, that section is the "home" view
@@ -588,6 +593,10 @@
   const toggle = $('.toggle');
   $$('button', toggle).forEach(b => b.addEventListener('click', () => {
     mode = b.dataset.mode; toggle.dataset.mode = mode; filter = 'All';
+    if (typeof closePanel === 'function') closePanel(true);
+    // the hint over the car says what a dot shows now: parts or services
+    const hint = $('#viewerHint'), txt = hint && [...hint.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim());
+    if (txt) { hint.dataset.text = hint.dataset.text || txt.textContent; txt.textContent = mode === 'services' ? hint.dataset.text.replace(/\bparts\b/i, 'services') : hint.dataset.text; }
     $$('button', toggle).forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-selected', x === b); });
     if (vehicle) renderResults();
   }));
@@ -875,7 +884,7 @@
     const len = view.frames.length;
     n = ((n % len) + len) % len;
     imgs[frame].classList.remove('is-on'); frame = n; imgs[frame].classList.add('is-on');
-    if (view.photo) $('#viewerBg').style.backgroundImage = `url(${src(view.frames[frame][0])})`;
+    if (view.photo) $('#viewerBg').style.backgroundImage = `url(${src(view.frames[frame][0], 0)})`;
     $('#viewerDeg').textContent = view.photo ? `${frame + 1} / ${len}` : Math.round((((frame - (view.zero || 0)) % len) + len) % len * 360 / len) + '°'; // front = 0°
     if (!dragging && !spinning) drawSpots();
   };
@@ -883,10 +892,21 @@
   // Panel motion: GPU-only fade + rise (sideways on desktop overlay); switching parts crossfades the contents
   const vPanel = $('#viewerPanel');
   const panelShift = () => matchMedia('(max-width:720px)').matches ? 'translateY(14px)' : 'translateX(18px)';
+  // Services on: each dot shows the work the lab does on that part of the car (installs), not parts
+  const SVC_ZONES = {
+    front: ['Bumper, lip & headlights', 'Done at the lab', ['i4', 'i2']],
+    hood: ['Bonnet & aero fitting', 'Done at the lab', ['i4']],
+    skirts: ['Side skirts fitted', 'Done at the lab', ['i4']],
+    wing: ['Spoiler fitted', 'Done at the lab', ['i4']],
+    wheels: ['Brakes & wheels', 'Done at the lab', ['i7', 'i6']],
+    susp: ['Suspension & alignment', 'Done at the lab', ['i6']],
+    exhaust: ['Exhaust install', 'Done at the lab', ['i5']],
+    cabin: ['Lighting & electronics', 'Done at the lab', ['i0', 'i1', 'i3']]
+  };
   const openPanel = k => {
     const wasOpen = !vPanel.hidden && openPart !== null;
     openPart = k;
-    const [title, kick, ids] = view.parts[k];
+    const [title, kick, ids] = mode === 'services' && SVC_ZONES[k] ? SVC_ZONES[k] : view.parts[k];
     $('#viewerKick').textContent = kick;
     $('#viewerTitle').textContent = title;
     $('#viewerItems').innerHTML = ids.map(id => { const p = ALL[id]; const on = build.includes(id); return `<div class="vitem"><img src="${src(p.img)}" alt="" data-pdp="${id}"><div class="vitem__t" data-pdp="${id}">${p.title}<small>${p.brand}</small></div><div class="vitem__row"><b>${p.from ? 'from ' : ''}${money(p.price)}</b><button class="add${on ? ' is-in' : ''}" data-add="${id}">${on ? 'Added ✓' : addLabel(id)}</button></div></div>`; }).join('');
@@ -909,6 +929,7 @@
   $('#viewerPanelClose').addEventListener('click', () => closePanel());
   vSpots.addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) openPanel(b.dataset.part); });
 
+  let frameIO = null;
   const showViewer = id => {
     closePanel(true);
     imgs = [];
@@ -919,12 +940,20 @@
       return;
     }
     viewer.hidden = false;
-    vFrames.innerHTML = (view.photo ? '<div class="viewer__bg" id="viewerBg"></div>' : '') + view.frames.map(([f, , flip]) => view.turntable
-      ? `<img src="${src(f)}" srcset="${src(f.replace('.jpg', '-s.jpg'))} 640w, ${src(f)} 1600w" sizes="(max-width:720px) 94vw, 960px" alt="" draggable="false" decoding="async">`
-      : `<img src="${src(f)}" alt="" draggable="false"${flip === 1 ? ' class="flip"' : view.photo ? ' class="soft"' : ''}>`).join('');
+    // the first frame loads now; the rest (full quality) only once the viewer is near the screen, so the page opens light
+    const at = i => i ? 'data-' : '';
+    vFrames.innerHTML = (view.photo ? '<div class="viewer__bg" id="viewerBg"></div>' : '') + view.frames.map(([f, , flip], i) => view.turntable
+      ? `<img ${at(i)}src="${src(f, 0)}" ${at(i)}srcset="${src(f.replace('.jpg', '-s.jpg'), 0)} 640w, ${src(f, 0)} 1600w" sizes="(max-width:720px) 94vw, 960px" alt="" draggable="false" decoding="async">`
+      : `<img ${at(i)}src="${src(f, 0)}" alt="" draggable="false"${flip === 1 ? ' class="flip"' : view.photo ? ' class="soft"' : ''}>`).join('');
     imgs = $$('img', vFrames);
+    const later = imgs.slice(1), fill = () => later.forEach(im => { if (im.dataset.srcset) im.srcset = im.dataset.srcset; if (im.dataset.src) im.src = im.dataset.src; });
+    if (later.length) {
+      if (frameIO) frameIO.disconnect();
+      frameIO = new IntersectionObserver(([en]) => { if (en.isIntersecting) { frameIO.disconnect(); fill(); } }, { rootMargin: '300px 0px' });
+      frameIO.observe(viewer);
+    }
     frame = 0; imgs[0].classList.add('is-on');
-    if (view.photo) $('#viewerBg').style.backgroundImage = `url(${src(view.frames[0][0])})`;
+    if (view.photo) $('#viewerBg').style.backgroundImage = `url(${src(view.frames[0][0], 0)})`;
     $('#viewerDeg').textContent = view.photo ? `1 / ${view.frames.length}` : Math.round((((0 - (view.zero || 0)) % view.frames.length) + view.frames.length) % view.frames.length * 360 / view.frames.length) + '°';
     $('.viewer__ctrl').hidden = view.frames.length < 2;
     $('#viewerHint').hidden = view.frames.length < 2;
@@ -1130,7 +1159,7 @@
     const list = (CAT || []).filter(x => x.id !== id && stockOf(x.id) !== 'out' && (car ? fitsCar(x, car) : x.fits === '*'))
       .sort((a, b) => (b.cat === p.cat) - (a.cat === p.cat) || (b.fits !== '*') - (a.fits !== '*') || SORTS.featured(a, b)).slice(0, 4);
     $('#pdpAlso').innerHTML = list.map(x => { const on = build.includes(x.id); return `<div class="also__item" data-pdp="${x.id}" tabindex="0">
-      <img src="${src(x.img)}" alt=""><span class="also__txt"><small>${esc(x.brand)}</small>${esc(x.title)}<b>${money(x.price)}</b></span>
+      <img src="${src(x.img, 240)}" alt=""><span class="also__txt"><small>${esc(x.brand)}</small>${esc(x.title)}<b>${money(x.price)}</b></span>
       <button type="button" class="add${on ? ' is-in' : ''}" data-add="${x.id}"${!on && stockOf(x.id) === 'out' ? ' disabled' : ''}>${on ? 'Added ✓' : addLabel(x.id)}</button></div>`; }).join('');
     $('#pdpAlsoWrap').hidden = !list.length || !!p.from;
   };
@@ -1144,9 +1173,9 @@
     const fitsMine = vehicle && (p.fits === '*' || p.fits.includes(vehicle.id));
     $('#pdpCrumb').textContent = `${p.from ? 'Installs' : 'Parts'} / ${p.cat} / ${title}`;
     const full = $('#pdpFull'); full.hidden = !!asPage; full.href = '#/product/' + encodeURIComponent(id);
-    $('#pdpMain').innerHTML = gal.map((g, i) => `<img src="${src(g)}" alt="${esc(p.brand + ' ' + p.title)}, photo ${i + 1}"${g.startsWith('s-') ? ' class="cover"' : ''}>`).join('');
+    $('#pdpMain').innerHTML = gal.map((g, i) => `<img src="${src(g, 1400)}" alt="${esc(p.brand + ' ' + p.title)}, photo ${i + 1}"${g.startsWith('s-') ? ' class="cover"' : ''}>`).join('');
     $('#pdpThumbs').style.setProperty('--n', gal.length);
-    $('#pdpThumbs').innerHTML = gal.length > 1 ? gal.map((g, i) => `<button aria-label="Photo ${i + 1}"><img src="${src(g)}" alt=""></button>`).join('') : '';
+    $('#pdpThumbs').innerHTML = gal.length > 1 ? gal.map((g, i) => `<button aria-label="Photo ${i + 1}"><img src="${src(g, 240)}" alt=""></button>`).join('') : '';
     $('#pdpPrev').hidden = $('#pdpNext').hidden = $('#pdpCount').hidden = gal.length < 2;
     $('#pdpBadge').textContent = p.tag || p.cat;
     $('#pdpSpecial').hidden = p.from || stockOf(id) !== 'special';
@@ -1364,7 +1393,7 @@
     const total = build.reduce((s, id) => s + priceOf(id), 0);
     const quote = build.some(id => ALL[id].price == null);
     $('#buildTotal').textContent = !total && quote ? 'Quote' : (build.some(id => ALL[id].from) || quote ? 'from ' : '') + money(total);
-    $('#buildList').innerHTML = build.map(id => { const p = ALL[id]; return `<li><img src="${src(p.img)}" alt=""><span>${p.brand} ${p.title}${optName(id) ? `<small style="display:block;color:var(--grey)">${optName(id)}</small>` : ''}</span><b>${money(priceOf(id))}</b><button data-remove="${id}" aria-label="Remove">&times;</button></li>`; }).join('');
+    $('#buildList').innerHTML = build.map(id => { const p = ALL[id]; return `<li><img src="${src(p.img, 240)}" alt=""><span>${p.brand} ${p.title}${optName(id) ? `<small style="display:block;color:var(--grey)">${optName(id)}</small>` : ''}</span><b>${money(priceOf(id))}</b><button data-remove="${id}" aria-label="Remove">&times;</button></li>`; }).join('');
     $$('[data-add]').forEach(b => { const on = build.includes(b.dataset.add); b.classList.toggle('is-in', on); b.textContent = on ? 'Added ✓' : addLabel(b.dataset.add); });
     renderCartPage();
   };
@@ -1375,7 +1404,7 @@
     if (build.length) el.dataset.had = 1;
     el.dataset.mode = build.length ? 'build' : el.dataset.had ? 'empty' : el.dataset.rest; // emptied on this page: the empty message, not an older Shopify cart
     document.getElementById('home').dataset.cart = el.dataset.mode; // the bar steps aside while the page itself shows the build
-    $('#ctList', el).innerHTML = build.map(id => { const p = ALL[id]; return `<li><img src="${src(p.img)}" alt="" data-pdp="${id}"><span class="ct__t" data-pdp="${id}"><small>${escH(p.brand)}</small><span>${escH(p.title)}</span>${optName(id) ? `<small>${escH(optName(id))}</small>` : ''}</span><b>${money(priceOf(id))}</b><button type="button" data-remove="${id}" aria-label="Remove">&times;</button></li>`; }).join('');
+    $('#ctList', el).innerHTML = build.map(id => { const p = ALL[id]; return `<li><img src="${src(p.img, 240)}" alt="" data-pdp="${id}"><span class="ct__t" data-pdp="${id}"><small>${escH(p.brand)}</small><span>${escH(p.title)}</span>${optName(id) ? `<small>${escH(optName(id))}</small>` : ''}</span><b>${money(priceOf(id))}</b><button type="button" data-remove="${id}" aria-label="Remove">&times;</button></li>`; }).join('');
     $('#ctTotal', el).textContent = $('#buildTotal').textContent;
     const car = $('#ctCar', el); car.hidden = !(vehicle && build.length);
     car.textContent = vehicle ? el.dataset.carLine.replace('[car]', vName(vehicle.id, vehicle.year)) : '';
@@ -1635,7 +1664,7 @@
     const sku = skuHit(q);
     const hits = sku ? [sku] : [...pool, ...INSTALLS].filter(p => qMatch(p, q)).sort((a, b) => mine(a) - mine(b)).slice(0, 6);
     qsPanel.innerHTML = (hits.length
-      ? hits.map(p => `<button type="button" class="qs__item" data-pdp="${p.id}"><img src="${src(p.img)}" alt=""><span><small>${esc(p.brand)}</small>${esc(p.title)}</span><b>${p.from ? '<small>from</small> ' : ''}${money(p.price)}</b></button>`).join('')
+      ? hits.map(p => `<button type="button" class="qs__item" data-pdp="${p.id}"><img src="${src(p.img, 240)}" alt=""><span><small>${esc(p.brand)}</small>${esc(p.title)}</span><b>${p.from ? '<small>from</small> ' : ''}${money(p.price)}</b></button>`).join('')
       : `<p class="qs__none">No quick matches. Call <a href="tel:0483939304">our team</a> and we'll source it.</p>`)
       + (sku ? '' : `<a class="qs__all" href="#/parts?q=${encodeURIComponent(q)}">See all results for "${esc(q)}" <i>&rarr;</i></a>`);
     qsPanel.hidden = false;
@@ -1681,7 +1710,7 @@
     $('#coGo').innerHTML = (install ? 'Request booking' : 'Checkout') + ' <i>&rarr;</i>';
     $('.modal__card', co).classList.toggle('co--booking', !!install);
     $('#coVeh').textContent = vehicle ? 'For your ' + vName(vehicle.id, vehicle.year) : '';
-    $('#coList').innerHTML = build.map(id => { const p = ALL[id]; return `<li><img src="${src(p.img)}" alt=""><span>${p.brand} ${p.title}${optName(id) ? `<small>${optName(id)}</small>` : ''}</span><b>${money(priceOf(id))}</b></li>`; }).join('');
+    $('#coList').innerHTML = build.map(id => { const p = ALL[id]; return `<li><img src="${src(p.img, 240)}" alt=""><span>${p.brand} ${p.title}${optName(id) ? `<small>${optName(id)}</small>` : ''}</span><b>${money(priceOf(id))}</b></li>`; }).join('');
     $('#coTotal').textContent = $('#buildTotal').textContent;
     const ci = $('#coInstall'); ci.hidden = !install;
     if (install) ci.innerHTML = `<b>Install request</b><span>${esc(install.name)} · ${esc(install.phone)}${install.day ? ' · ' + esc(install.day) : ''}</span><small>Goes to the lab with your build. They'll call to confirm the price and lock in your day.</small>`;
@@ -1897,7 +1926,7 @@
     return BRANDS_ALL;
   };
   CAT_HOOKS.push(() => { BRANDS_ALL = null; });
-  const brandMark = b => LOGOS[b.s] ? `<img class="bl bl--${LOGOS[b.s][1] || 'mono'}" src="${window.cx.assets}cx-brand-${LOGOS[b.s][0]}" alt="${esc(b.n)}" loading="lazy">` : `<span class="bl bl--word">${esc(b.n)}</span>`;
+  const brandMark = b => LOGOS[b.s] ? `<img class="bl bl--${LOGOS[b.s][1] || 'mono'}" src="${window.cx.assets}cx-brand-${LOGOS[b.s][0]}${/\.svg$/.test(LOGOS[b.s][0]) ? '' : '?width=360'}" alt="${esc(b.n)}" loading="lazy">` : `<span class="bl bl--word">${esc(b.n)}</span>`;
   const brandLetter = b => { const c = b.n.normalize('NFD')[0].toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; }; // Öhlins files under O
   const brandTile = b => `<a class="bt" href="#/brands/${b.s}" data-n="${esc(b.n.toLowerCase())}"><span class="bt__logo">${brandMark(b)}</span><span class="bt__name">${esc(b.n)}</span><span class="bt__meta">${b.parts.length} ${b.parts.length === 1 ? 'part' : 'parts'}</span></a>`;
 
@@ -2532,7 +2561,7 @@
   $('#pdpClose').addEventListener('click', e => { if (current === 'product') { e.stopImmediatePropagation(); history.length > 1 ? history.back() : (location.hash = '#/parts'); } }, true);
 
   /* ---------- Init ---------- */
-  setTimeout(() => loadCatalog(), 1500); // the one-time offer and search pick from the full catalogue
+  'requestIdleCallback' in window ? requestIdleCallback(() => loadCatalog(), { timeout: 4000 }) : setTimeout(() => loadCatalog(), 2500); // the one-time offer and search pick from the full catalogue
   renderBuild();
   updateVehicleUI();
   if (vehicle) { setVehicle(vehicle.id, vehicle.year, false); }
