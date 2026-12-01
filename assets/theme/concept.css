@@ -1944,3 +1944,32 @@ html{-webkit-tap-highlight-color:transparent}
 /* the Parts / Services switch sits in the results, centred right above the car, where people are already looking */
 .results__mode{display:flex;justify-content:center;margin:0 0 22px}
 .results__mode .toggle{margin:0}
+
+/* the × that clears a search box (shows once something is typed) */
+.sx{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-right:-4px;padding:0;border:0;border-radius:50%;color:inherit;cursor:pointer;
+  background:color-mix(in srgb,currentColor 12%,transparent);transition:background .2s,transform .2s var(--ease)}
+.sx svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.sx:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
+.sx:active{transform:scale(.9)}
+.sx[hidden]{display:none}
+@media (max-width:760px){.qs__box .sx{display:none}} /* phones: the open search already has its own × */
+
+/* All parts: the car bar uses the finder's lists (a button with the choice, the list opens under it) */
+.pv__pick{position:relative;min-width:150px}
+.pv__pick .pick__native{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;opacity:0;background:none;overflow:hidden;clip-path:inset(50%);pointer-events:none;min-width:0}
+.pv__pick .pick__btn{border-radius:12px;background-color:var(--bg);background-position:right 12px center;background-size:12px;padding:11px 34px 11px 14px;font-size:14px;transition:box-shadow .2s}
+.pv__pick .pick__btn.is-empty{color:var(--ink-2)}
+.pv__pick .pick__btn:disabled{opacity:.5}
+.pv__pick.is-open .pick__btn{box-shadow:inset 0 0 0 1.5px var(--amber-d)}
+.pv__pick .pick__pop{left:0;top:calc(100% + 8px);width:max(100%,260px)}
+.pv__pick.is-open{z-index:30}
+.pv__pick.is-open .pick__pop{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+@media (max-width:760px){.pv__pick{flex:1;min-width:0}.pv__pick .pick__pop{width:max(100%,240px)}}
+
+/* product videos (from the store's product page) at the top of the Instructions tab */
+.inst__video{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;margin-bottom:16px}
+.inst__video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* a build with an install is a booking request: no payment lines or card logos */
+.co--booking .co__safe,.co--booking .co__pay{display:none}
+.btn--line:hover .btn__chat{animation:none}

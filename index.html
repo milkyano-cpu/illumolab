@@ -503,9 +503,9 @@
     </div>
     <div class="pv__car" role="group" aria-label="Your car">
       <span class="pv__carlabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11m-14 0h14m-14 0a2 2 0 0 0-2 2v3h2m14-5a2 2 0 0 1 2 2v3h-2"/></svg>Your car</span>
-      <select id="pvMake" aria-label="Make"></select>
-      <select id="pvModel" aria-label="Model"></select>
-      <select id="pvYear" aria-label="Year"></select>
+      <div class="pv__pick"><select id="pvMake" aria-label="Make"></select></div>
+      <div class="pv__pick"><select id="pvModel" aria-label="Model"></select></div>
+      <div class="pv__pick"><select id="pvYear" aria-label="Generation"></select></div>
       <button class="pv__carclear" id="pvCarClear" type="button" hidden>Clear <i aria-hidden="true">&times;</i></button>
     </div>
     <div class="pv__layout">
@@ -695,6 +695,7 @@
     </ul>
     <p class="co__pay"><span>Shop Pay</span><span>Apple Pay</span><span>PayPal</span><span>Afterpay</span><span>Zip</span></p>
     <button class="btn btn--black btn--full" id="coGo">Checkout <i>&rarr;</i></button>
+    <button class="btn btn--line btn--full" type="button" data-chat>Chat with the team <svg class="btn__phone btn__chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
     <a class="btn btn--line btn--full" href="tel:0483939304">Speak with the team <svg class="btn__phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.8 4.4-2.3 1.4a12 12 0 0 0 6.2 6.2l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg></a>
   </div>
 </div>
@@ -725,6 +726,7 @@
       </div>
       <label>Preferred day<input type="date" id="bfDate"></label>
       <button class="btn btn--amber btn--full" type="submit">Request booking <i>&rarr;</i></button>
+      <button class="btn btn--line btn--full" type="button" data-chat>Chat with the team <svg class="btn__phone btn__chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
       <a class="btn btn--line btn--full" href="tel:0483939304">Speak with the team <svg class="btn__phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.8 4.4-2.3 1.4a12 12 0 0 0 6.2 6.2l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg></a>
     </form>
     </div>

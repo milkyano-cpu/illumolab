@@ -40,7 +40,7 @@ UA = 'Mozilla/5.0 (Macintosh)'
 PACE = 1.0                         # seconds between storefront requests (plus a little jitter)
 CDN = 'https://cdn.shopify.com/s/files/1/0501/9739/7666/'
 HIDE_LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'iilumolab-theme', 'assets', 'cx-data-hidden-images.json')
-HIDDEN_VENDORS = re.compile(r'^zero\s*offset$', re.I)
+ZERO_OFFSET = re.compile(r'^zero\s*offset$', re.I)
 
 # The finder cars. key: [make, model label, first year, last year], collections, tags (lower-case, exact), title pattern
 CARS = {
@@ -330,7 +330,6 @@ def main():
         return not (models[k] and re.search(models[k], t))
     rows, skus, report, no_clean, skipped = [], [], {k: [] for k in keys}, [], []
     for p in prods:
-        if HIDDEN_VENDORS.match(p.get('vendor') or ''): continue
         # not parts: the options app's helper products, shipping protection, and anything with no price (quote-only)
         if re.search(r'_HIDDEN_|shipping protection', p.get('product_type') or '', re.I): continue
         if not any(float(x.get('price') or 0) > 0 for x in p['variants']): skipped.append(p['title']); continue
@@ -349,7 +348,8 @@ def main():
         v = next((x for x in priced if x.get('available')), min(priced, key=lambda x: float(x['price']), default={}))
         price = float(v.get('price') or 0); compare = float(v.get('compare_at_price') or 0)
         srcs = [i['src'].split('?')[0] for i in p['images']]
-        clean = [u for u in srcs if u.rsplit('/', 1)[-1].lower() not in hidden]
+        # the hide list is for Zero Offset's shots on other brands' products; Zero Offset's own products keep their photos
+        clean = srcs if ZERO_OFFSET.match(p.get('vendor') or '') else [u for u in srcs if u.rsplit('/', 1)[-1].lower() not in hidden]
         if srcs and not clean: no_clean.append(p['title'])
         img = (clean or srcs or [''])[0]
         if img.startswith(CDN): img = img[len(CDN):]

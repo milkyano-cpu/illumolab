@@ -14,6 +14,25 @@
     get(k) { try { return JSON.parse(localStorage.getItem('iilumo:' + k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem('iilumo:' + k, JSON.stringify(v)); } catch {} }
   };
+  // Every search box gets a small × once something is typed: one tap clears it (header, All parts, Brands, the finder lists, Vehicles)
+  const SX_BOX = '.qs__box, .pv__search, .pg__find, .pick__find';
+  const sxSync = inp => {
+    const box = inp && inp.closest(SX_BOX); if (!box) return;
+    let x = box.querySelector(':scope > .sx');
+    if (!x) {
+      x = Object.assign(document.createElement('button'), { type: 'button', className: 'sx', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>' });
+      x.setAttribute('aria-label', 'Clear search'); inp.after(x);
+    }
+    x.hidden = !inp.value;
+  };
+  document.addEventListener('input', e => { if (e.target.matches('input[type=search]')) sxSync(e.target); });
+  document.addEventListener('focusin', e => { if (e.target.matches('input[type=search]')) sxSync(e.target); });
+  document.addEventListener('click', e => {
+    const x = e.target.closest('.sx'); if (!x) return;
+    e.preventDefault();
+    const inp = x.parentElement.querySelector('input[type=search]');
+    inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus();
+  });
   // One scroll motion for every in-page jump: eased glide, length scales with distance
   let glideRaf = 0;
   const glide = (el, done) => {
@@ -494,14 +513,15 @@
   // Picking one opens the next list by itself: Make, then Model, then Generation, then the Search button.
   const escF = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); // the shared esc() is defined further down
   const pickers = [];
-  const picker = sel => {
-    const field = sel.closest('.search__field');
+  const picker = (sel, label) => {
+    const field = sel.closest('.search__field, .pv__pick');
+    label = label || field.querySelector('.search__label').textContent;
     sel.classList.add('pick__native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
     const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'pick__btn' });
     btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', field.querySelector('.search__label').textContent);
+    btn.setAttribute('aria-label', label);
     const pop = Object.assign(document.createElement('div'), { className: 'pick__pop' });
-    pop.innerHTML = `<label class="pick__find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" placeholder="Search" aria-label="Search ${escF(field.querySelector('.search__label').textContent.toLowerCase())}" enterkeyhint="go"></label><div class="pick__list" role="listbox"></div>`;
+    pop.innerHTML = `<label class="pick__find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" placeholder="Search" aria-label="Search ${escF(label.toLowerCase())}" enterkeyhint="go"></label><div class="pick__list" role="listbox"></div>`;
     field.append(btn, pop);
     const find = $('input', pop), list = $('.pick__list', pop);
     let act = -1;
@@ -518,10 +538,10 @@
     };
     const mark = i => { const its = $$('.pick__opt', list); if (!its.length) return; act = (i + its.length) % its.length; its.forEach((x, j) => x.classList.toggle('is-act', j === act)); its[act].scrollIntoView({ block: 'nearest' }); };
     const api = {
-      sel, sync,
+      sel, sync, field,
       open() {
         if (sel.disabled) return; pickers.forEach(p => p !== api && p.close());
-        find.value = ''; pop.classList.toggle('has-find', opts().length > 8); draw();
+        find.value = ''; sxSync(find); pop.classList.toggle('has-find', opts().length > 8); draw();
         field.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true');
         const on = $('.pick__opt.is-on', list); if (on) on.scrollIntoView({ block: 'center' });
         if (fine && opts().length > 8) setTimeout(() => find.focus({ preventScroll: true }), 30);
@@ -548,8 +568,8 @@
   };
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const syncPickers = () => pickers.forEach(p => p.sync());
-  const [pkMake, pkModel, pkGen] = [selMake, selModel, selYear].map(picker);
-  document.addEventListener('click', e => { pickers.forEach(p => { if (!p.sel.closest('.search__field').contains(e.target)) p.close(); }); });
+  const [pkMake, pkModel, pkGen] = [selMake, selModel, selYear].map(el => picker(el));
+  document.addEventListener('click', e => { pickers.forEach(p => { if (!p.field.contains(e.target)) p.close(); }); });
   const toSearch = () => { const go = $('.search__go'); go.focus({ preventScroll: true }); go.classList.remove('is-ready'); void go.offsetWidth; go.classList.add('is-ready'); };
   selMake.addEventListener('change', () => { fillModels(selMake.value); syncPickers(); if (selMake.value) setTimeout(() => pkModel.open(), 160); });
   selModel.addEventListener('change', () => {
@@ -1069,6 +1089,8 @@
   let HIDDEN_IMGS = new Set();
   const imgKey = u => String(u).split('?')[0].split('/').pop().toLowerCase();
   const hiddenImg = u => HIDDEN_IMGS.has(imgKey(u));
+  // Zero Offset's own products stay on the site with their own photos; only their shots on other brands' products are left out
+  const ZERO_OFFSET = /^zero\s*offset$/i;
   // Zero Offset's own studio shots are hidden through cx-data-hidden-images.json (tools/hide_dealer_photos: grey or dark
   // studio photos on products Zero Offset supplies). A product left with no photo of its own uses ours instead:
   const PHOTO_SWAP = { 'adro-v1-dry-carbon-fibre-full-kit-bundle-for-bmw-g80-m3-2020': ['photo-adro-m3-g80-kit-1.jpg', 'photo-adro-m3-g80-kit-2.jpg', 'photo-adro-m3-g80-kit-3.jpg'] };
@@ -1114,7 +1136,7 @@
     const p = ALL[id], d = PDP[id] || {};
     pdpId = id; renderAlso(id);
     // at most 5 photos, and never a photo on the hide list (other dealers' or detailers' shots); the next clean photo moves up
-    let gal = (PHOTO_SWAP[p.h] ? PHOTO_SWAP[p.h].map(src) : (d.gal || [p.img])).filter(u => !hiddenImg(u)).slice(0, 5); if (!gal.length) gal = [p.img];
+    let gal = (PHOTO_SWAP[p.h] ? PHOTO_SWAP[p.h].map(src) : (d.gal || [p.img])).filter(u => ZERO_OFFSET.test(p.brand) || !hiddenImg(u)).slice(0, 5); if (!gal.length) gal = [p.img];
     const title = d.full || p.title;
     const fitIds = p.fits === '*' ? [] : p.fits;
     const fitsMine = vehicle && (p.fits === '*' || p.fits.includes(vehicle.id));
@@ -1143,18 +1165,19 @@
     pdpOpt = buildOpt[id] ?? (opts.length ? (match < 0 ? 0 : match) : null);
     $('#pdpPerks').innerHTML = [p.from ? 'Done by our own team' : `Genuine ${esc(p.brand)} part`, 'Fitted in-house at the lab', 'Melbourne workshop, 6 days', 'Talk to a human'].map(t => `<li>${t}</li>`).join('');
     // specs
-    const specs = [['Brand', p.brand], ['Product type', d.type || p.cat], ['Part number', d.sku], ['Fits', p.fits === '*' ? 'All vehicles' : fitIds.map(v => VEHICLES[v][0] + ' ' + VEHICLES[v][1]).join(', ')], ['Options', opts.length ? opts.map(o => o[0]).join(', ') : ''], ['Install', 'Available at our Keysborough lab']].filter(r => r[1]);
+    const specs = [['Brand', p.brand], ['Product type', d.type || p.cat], ['SKU', d.sku || (p.sku || '').split(' ').filter(Boolean).join(', ')], ['Fits', p.fits === '*' ? 'All vehicles' : fitIds.map(v => VEHICLES[v][0] + ' ' + VEHICLES[v][1]).join(', ')], ['Options', opts.length ? opts.map(o => o[0]).join(', ') : ''], ['Install', 'Available at our Keysborough lab']].filter(r => r[1]);
     $('#pdpSpecs').innerHTML = '<h4>Specifications</h4>' + specs.map(([k, v]) => `<div class="pdp__spec"><span>${k}</span><span>${esc(v)}</span></div>`).join('');
     // left column body
     const paras = d.paras && d.paras.length ? d.paras : [`${p.sub ? p.sub + '. ' : ''}Done in-house by the iilumolab team in Keysborough. Tell us your car and we'll quote it, book a time and have it done properly.`];
     const tags = [p.cat, p.brand, ...(p.fits === '*' ? ['Universal fit'] : fitIds.map(modelName)), 'Fitted in-house'];
     $('#pdpBody').innerHTML =
-      paras.map(t => `<p>${esc(t)}</p>`).join('') +
+      paras.map(t => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('') +
       (d.hl && d.hl.length ? `<h4>Highlights</h4><ul>${d.hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : '') +
       `<h4>Fitted at the lab</h4><p>Book it in at <b>22 Atlantic Drive, Keysborough VIC 3173</b>. Monday to Friday 9am to 5pm, Saturday 10am to 2pm. Or call or text <a href="tel:0483939304"><b>our team</b></a>.</p>` +
       `<div class="pdp__tags">${[...new Set(tags)].map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
-    const man = MANUALS[id];
-    $('#pdpInst').innerHTML = man ? `
+    const man = MANUALS[id], vids = (d.yt || []).slice(0, 3);
+    const video = vids.map(v => `<div class="inst__video"><iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0" title="${esc(title)} video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`).join('');
+    $('#pdpInst').innerHTML = video + (man ? `
       <div class="inst inst--pdf">
         <div class="inst__icon"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></div>
         <div class="inst__copy"><b>Installation guide</b><span>PDF · ${esc(p.brand)} · ${esc(title)}</span></div>
@@ -1163,13 +1186,13 @@
       <p class="inst__note">Rather we fit it? <button type="button" class="link" data-book-this>Book the install</button></p>` : `
       <div class="inst inst--ask">
         <div class="inst__icon"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></div>
-        <div class="inst__copy"><b>Get the install guide</b><span>We'll email you instructions for this part, matched to your car.</span></div>
-        <form class="inst__form" novalidate>
-          <input type="email" required placeholder="Your email" aria-label="Email for install guide" autocomplete="email">
-          <button class="btn btn--black" type="submit">Send me the guide</button>
+        <div class="inst__copy">${vids.length ? '<b>Got more questions?</b><span>Leave your email and our team will get back to you about this part.</span>' : "<b>Get the install guide</b><span>We'll email you instructions for this part, matched to your car.</span>"}</div>
+        <form class="inst__form" novalidate${vids.length ? ' data-ask' : ''}>
+          <input type="email" required placeholder="Your email" aria-label="${vids.length ? 'Email for your question' : 'Email for install guide'}" autocomplete="email">
+          <button class="btn btn--black" type="submit">${vids.length ? 'Ask the team' : 'Send me the guide'}</button>
         </form>
         <p class="inst__fine">You'll also join the iilumolab list for new releases and offers. Unsubscribe anytime.</p>
-      </div>`;
+      </div>`);
     const revs = REVIEWS[id] || [];
     const avg = revs.length ? revs.reduce((t, r) => t + r.rating, 0) / revs.length : 0;
     const stars = n => '★★★★★'.slice(0, Math.round(n)) + '<i>' + '★★★★★'.slice(Math.round(n)) + '</i>';
@@ -1216,10 +1239,11 @@
       const em = f.querySelector('input');
       if (!/^\S+@\S+\.\S+$/.test(em.value)) { em.focus(); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); return; }
       // the team gets the request by email and replies with the guide; the address joins the list, as the note under the form says
-      sendNote(['Install guide request', partLine(pdpId), vehicle && 'Vehicle: ' + vName(vehicle.id, vehicle.year), 'Send the guide to: ' + em.value], em.value).catch(() => {});
+      const ask = f.hasAttribute('data-ask');
+      sendNote([ask ? 'Question about a part' : 'Install guide request', partLine(pdpId), vehicle && 'Vehicle: ' + vName(vehicle.id, vehicle.year), (ask ? 'Reply to: ' : 'Send the guide to: ') + em.value], em.value).catch(() => {});
       fetch(ROOT + 'contact', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ form_type: 'customer', utf8: '✓', 'contact[email]': em.value, 'contact[tags]': 'install-guide, newsletter' }) }).catch(() => {});
-      f.closest('.inst').innerHTML = `<div class="inst__icon inst__icon--ok"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></div><div class="inst__copy"><b>Request sent</b><span>The team will email the guide for ${esc(ALL[pdpId].title)} to ${esc(em.value)}.</span></div>`;
-      toast('Request sent. The team will email your guide.');
+      f.closest('.inst').innerHTML = `<div class="inst__icon inst__icon--ok"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></div><div class="inst__copy"><b>${ask ? 'Sent' : 'Request sent'}</b><span>${ask ? `The team will email you back at ${esc(em.value)} about ${esc(ALL[pdpId].title)}.` : `The team will email the guide for ${esc(ALL[pdpId].title)} to ${esc(em.value)}.`}</span></div>`;
+      toast(ask ? 'Sent. The team will email you back.' : 'Request sent. The team will email your guide.');
     }
     if (f.classList.contains('rev__form')) {
       const stars = $$('[data-rate].is-on', f).length, who = f.querySelector('input').value.trim(), words = f.querySelector('textarea').value.trim();
@@ -1248,19 +1272,30 @@
     try {
       const d = await fetch(ROOT + 'products/' + h + '.js').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
       const box = document.createElement('div'); box.innerHTML = d.description || '';
-      const paras = [...box.querySelectorAll('p')].map(x => x.textContent.trim()).filter(Boolean);
+      // YouTube videos on the product (embedded or linked) go in the Instructions tab
+      const yt = [...new Set([...box.querySelectorAll('iframe[src], a[href]')].map(x => {
+        const m = (x.getAttribute('src') || x.getAttribute('href') || '').match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/);
+        return m ? m[1] : null;
+      }).filter(Boolean))];
+      box.querySelectorAll('br').forEach(b => b.replaceWith('\n')); // "Front Bumper: …<br>Front Lip: …" stays on two lines
+      const paras = [...box.querySelectorAll('p')].map(x => x.textContent.replace(/[ \t]*\n[ \t]*/g, '\n').trim()).filter(Boolean);
       const hl = [...box.querySelectorAll('li')].map(x => x.textContent.trim()).filter(Boolean).slice(0, 12);
       const old = PDP[id] || {}, multi = d.variants.length > 1;
       PDP[id] = { ...old, live: true, full: d.title, gal: d.images.map(u => u + (u.includes('?') ? '&' : '?') + 'width=1000'),
         opts: multi ? d.variants.map(v => [v.title, v.price / 100]) : [], vids: d.variants.map(v => v.id), avail: d.variants.map(v => v.available),
-        first: Math.max(0, d.variants.findIndex(v => v.available)), type: d.type || old.type, sku: (d.variants[0] && d.variants[0].sku) || old.sku,
+        first: Math.max(0, d.variants.findIndex(v => v.available)), type: d.type || old.type, sku: [...new Set(d.variants.flatMap(v => (v.sku || '').split(/[,\s]+/)).filter(Boolean))].join(', ') || old.sku || p.sku, yt,
         paras: paras.length ? paras : (old.paras || [box.textContent.trim()].filter(Boolean)), hl: hl.length ? hl : (old.hl || []), url: ROOT + 'products/' + h };
       p.h = h; p.price = d.price / 100; p.compare = d.compare_at_price > d.price ? d.compare_at_price / 100 : 0;
       if ((d.tags || []).some(t => /^special order$/i.test(t))) SPECIAL.add(id);
       setStock(id, d.available, d.available ? await liveStock(p) : null);
     } catch (e) {}
   };
-  const openPdp = async id => { await ensureDetail(id); openPdpNow(id); };
+  // On a full product page the product's card is the page itself, so another product opens as its own full page
+  // (a pop-up there would only show the blurred backdrop). A pop-up still closing never hides the next one.
+  const openPdp = async id => {
+    if (current === 'product') { location.hash = '#/product/' + encodeURIComponent(id); return; }
+    clearTimeout(pdpEl._t); await ensureDetail(id); clearTimeout(pdpEl._t); openPdpNow(id);
+  };
   const closePdp = () => { if (!pdpEl.classList.contains('open')) return; pdpEl.classList.remove('open'); clearTimeout(pdpEl._t); pdpEl._t = setTimeout(() => { pdpEl.hidden = true; }, reduce ? 0 : 420); if (menu.classList.contains('is-open') || !$('#modal').hidden) return; document.body.classList.remove('locked'); };
   $('#pdpClose').addEventListener('click', closePdp);
   pdpEl.addEventListener('click', e => { if (e.target === pdpEl) closePdp(); });
@@ -1470,7 +1505,7 @@
     const fitsCar = p => !cars.length ? p.fits === '*' : p.fits === '*' || cars.some(c => p.fits.includes(c));
     // parts already on sale come first (the real discount Shopify charges at checkout), bigger sales first
     const score = p => (p.fits !== '*' && cars.some(c => p.fits.includes(c)) ? 4 : 0) + (want.has(p.cat) ? 3 : 0) + (brands.has(p.brand) ? 1 : 0) + (onSale(p) ? 5 : 0) + salePct(p) / 10;
-    const ok = p => p.h && fitsCar(p) && !build.includes(p.id) && stockOf(p.id) === 'in' && p.price >= 15 && !HIDDEN_BRANDS.test(p.brand) && !/spare part|replacement part/i.test(p.title);
+    const ok = p => p.h && fitsCar(p) && !build.includes(p.id) && stockOf(p.id) === 'in' && p.price >= 15 && !/spare part|replacement part/i.test(p.title);
     // already buying an ambient kit: don't offer another ambient kit
     const hasAmbient = inBuild.some(p => /ambien/i.test(p.title));
     const ranked = pool.filter(p => ok(p) && !(hasAmbient && /ambien/i.test(p.title))).sort((a, b) => score(b) - score(a) || a.price - b.price);
@@ -1640,12 +1675,14 @@
   const openCheckout = install => {
     $('#coKick').textContent = install ? 'Book this build' : 'Secure checkout';
     $('#coTitle').textContent = install ? 'Confirm your build' : 'Your order';
-    $('#coGo').innerHTML = (install ? 'Checkout &amp; book install' : 'Checkout') + ' <i>&rarr;</i>';
+    // a build with an install is a booking request (the lab calls back), so no payment step: no checkout lines, no card logos
+    $('#coGo').innerHTML = (install ? 'Request booking' : 'Checkout') + ' <i>&rarr;</i>';
+    $('.modal__card', co).classList.toggle('co--booking', !!install);
     $('#coVeh').textContent = vehicle ? 'For your ' + vName(vehicle.id, vehicle.year) : '';
     $('#coList').innerHTML = build.map(id => { const p = ALL[id]; return `<li><img src="${src(p.img)}" alt=""><span>${p.brand} ${p.title}${optName(id) ? `<small>${optName(id)}</small>` : ''}</span><b>${money(priceOf(id))}</b></li>`; }).join('');
     $('#coTotal').textContent = $('#buildTotal').textContent;
     const ci = $('#coInstall'); ci.hidden = !install;
-    if (install) ci.innerHTML = `<b>Install request</b><span>${esc(install.name)} · ${esc(install.phone)}${install.day ? ' · ' + esc(install.day) : ''}</span><small>Sent to the lab with your order. They'll call to lock in your day.</small>`;
+    if (install) ci.innerHTML = `<b>Install request</b><span>${esc(install.name)} · ${esc(install.phone)}${install.day ? ' · ' + esc(install.day) : ''}</span><small>Goes to the lab with your build. They'll call to confirm the price and lock in your day.</small>`;
     co._install = install; clearTimeout(co._t); co.hidden = false; void co.offsetWidth; co.classList.add('open'); document.body.classList.add('locked');
     buildEl.classList.remove('is-open');
   };
@@ -1660,6 +1697,15 @@
     // the static copy of this design (illumolab.strydedigital.com.au) has no Shopify cart behind it
     if (window.cx.static) { closeCheckout(); toast('This is where the secure Shopify checkout opens.'); return; }
     const btn = $('#coGo'), install = co._install; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    // Request booking: the whole build goes to the store inbox (hello@iilumolab.com); no payment here
+    if (install) {
+      const lines = ['Build booking request', vehicle && 'Vehicle: ' + vName(vehicle.id, vehicle.year), 'Name: ' + (install.name || ''), 'Phone: ' + (install.phone || ''), install.day && 'Preferred day: ' + install.day, '', 'Build:',
+        ...build.map(id => { const p = ALL[id], sku = ((PDP[id] && PDP[id].sku) || p.sku || '').split(/[ ,]+/)[0]; return `- ${p.brand} ${(PDP[id] && PDP[id].full) || p.title}${optName(id) ? ' (' + optName(id) + ')' : ''} · ${money(priceOf(id))}${sku ? ' · SKU ' + sku : ''}${p.h ? ' · ' + location.origin + ROOT + 'products/' + p.h : ''}`; }),
+        '', 'Total: ' + $('#buildTotal').textContent];
+      try { await sendNote(lines, '', install.name); closeCheckout(); toast('Booking request sent. The lab will call you within one business day.'); }
+      catch (e) { toast('That did not send. Please call the team on 0483 939 304.'); }
+      btn.disabled = false; btn.removeAttribute('aria-busy'); return;
+    }
     try {
       const items = [], services = [];
       for (const id of build) {
@@ -1681,6 +1727,14 @@
       // offer parts added at the offer price: the real discount code goes with them to checkout
       location.href = OFFER.code && Object.keys(deals).length ? `${ROOT}discount/${encodeURIComponent(OFFER.code)}?redirect=${encodeURIComponent(ROOT + 'checkout')}` : ROOT + 'checkout';
     } catch (e) { btn.disabled = false; btn.removeAttribute('aria-busy'); toast('Checkout did not open. Please try again or call the team.'); }
+  });
+
+  // "Chat with the team" opens the Podium chat that's on every page
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-chat]')) return;
+    e.preventDefault();
+    try { if (window.PodiumWebChat && window.PodiumWebChat.open) { window.PodiumWebChat.open(); return; } } catch (err) {}
+    const b = document.querySelector('iframe#podium-bubble'); try { b.contentDocument.querySelector('#podium-website-widget-button').click(); } catch (err) { location.href = 'sms:0483939304'; }
   });
 
   /* ---------- Content pages: #/pages/<handle>, the same handle Shopify uses for /pages/<handle> ---------- */
@@ -2192,12 +2246,10 @@
   /* ---------- Views: All parts + full product pages (hash routes, ready to map to Shopify templates) ---------- */
   const views = { home: $('#home'), parts: $('#viewParts'), product: $('#viewProduct'), page: $('#viewPage') };
   let current = 'home', CAT = null, catLoading = null;
-  const HIDDEN_BRANDS = /^zero\s*offset$/i;
   const loadCatalog = () => catLoading || (catLoading = fetch((window.cx.data || {}).catalog || src('data/catalog.json')).then(r => r.json()).then(j => {
     const seen = new Set(), featured = Object.fromEntries(PARTS.filter(p => p.h).map(p => [p.h, p]));
     CAT = [];
     j.rows.forEach(([id, h, b, t, pr, ci, fi, img, inStock, d, cmp, q], ri) => {
-      if (HIDDEN_BRANDS.test(b)) return; // brands the redesign doesn't feature
       id = id || 'h:' + h; const pic = /^https?:/.test(img) ? img : j.cdn + img;
       const fits = fi === '*' ? '*' : fi.map(k => j.veh[k]); // '*' = the store marks it as fitting every car
       // a featured part keeps its short name and studio photo; everything else about it is the store's
@@ -2207,7 +2259,7 @@
       if (seen.has(p.id)) return;
       if (PHOTO_SWAP[h]) p.img = src(PHOTO_SWAP[h][0]);
       p.date = d; p.compare = cmp || 0; p.gone = false; setStock(p.id, inStock, q);
-      p.sku = (j.skus && j.skus[ri]) || ''; p.sku.split(' ').forEach(k => k && SKU.set(k.toUpperCase(), p));
+      p.sku = (j.skus && j.skus[ri]) || ''; p.sku.split(/[,\s]+/).forEach(k => k && SKU.set(k.toUpperCase(), p));
       CAT.push(p); seen.add(p.id);
     });
     // a featured part the store no longer sells is dropped everywhere, the build included
@@ -2221,12 +2273,13 @@
   const F = { veh: null, cats: new Set(), brands: new Set(), stock: new Set(), min: null, max: null, sort: 'featured', q: '' };
   let shown = 24;
   const fitsCar = (p, v) => !v || p.fits === '*' || p.fits.includes(v);
-  const pass = (p, skip) => fitsCar(p, F.veh) && (!F.only || F.only.has(p.h))
+  // a pasted SKU shows just that part, whatever car or filters are set
+  const pass = (p, skip) => (sk => sk ? p === sk : null)(F.q && skuHit(F.q)) ?? (fitsCar(p, F.veh) && (!F.only || F.only.has(p.h))
     && (skip === 'cat' || !F.cats.size || F.cats.has(p.cat))
     && (skip === 'brand' || !F.brands.size || F.brands.has(p.brand))
     && (skip === 'stock' || !F.stock.size || F.stock.has(stockOf(p.id)))
     && (F.min == null || p.price >= F.min) && (F.max == null || p.price <= F.max)
-    && (!F.q || (sk => sk ? p === sk : qMatch(p, F.q))(skuHit(F.q))); // a SKU finds its one part; words in any order ("g87 drl")
+    && (!F.q || qMatch(p, F.q))); // words in any order ("g87 drl")
   const isFeatured = p => !p.remote && /^p\d+$/.test(p.id);
   const SORTS = {
     // sold out goes last; then the featured parts, then what's on the shelf before what is ordered in, dearest first
@@ -2244,28 +2297,48 @@
     [...set].forEach(k => { if (!keys.includes(k)) keys.push(k); });
     return keys.map((k, i) => `<label class="fl${i >= (opts.limit || 99) ? ' fl--more' : ''}"><input type="checkbox" data-f="${name}" value="${escH(k)}"${set.has(k) ? ' checked' : ''}><span>${escH(opts.label ? opts.label(k) : k)}</span><b>${counts[k] || 0}</b></label>`).join('');
   };
+  // All parts: the same Make, then Model, then Generation lists as the home finder (each opens the next by itself).
+  // A make alone shows every part; picking the generation filters to that car and saves it to My garage.
   const pvCarSelects = () => {
-    const mk = $('#pvMake'), md = $('#pvModel'), yr = $('#pvYear');
+    const mk = $('#pvMake'), md = $('#pvModel'), gn = $('#pvYear'), clr = $('#pvCarClear');
     const makes = [...new Set(Object.values(VEHICLES).map(v => v[0]))].sort();
-    mk.innerHTML = '<option value="">All makes</option>' + makes.map(m => `<option>${m}</option>`).join('');
-    const sync = () => {
-      const v = F.veh ? VEHICLES[F.veh] : null;
-      mk.value = v ? v[0] : (mk.value || '');
-      md.innerHTML = '<option value="">' + (mk.value ? 'All models' : 'Model') + '</option>' + Object.entries(VEHICLES).filter(([, x]) => x[0] === mk.value).map(([id, x]) => `<option value="${id}">${x[1]}</option>`).join('');
-      md.disabled = !mk.value; md.value = F.veh || '';
-      yr.innerHTML = '<option value="">Year</option>' + (F.veh ? (VEHICLES[F.veh][2] ? Array.from({ length: VEHICLES[F.veh][3] - VEHICLES[F.veh][2] + 1 }, (_, i) => VEHICLES[F.veh][3] - i).map(y => `<option>${y}</option>`).join('') : '<option value="0">All years</option>') : '');
-      yr.disabled = !F.veh; yr.value = vehicle && vehicle.id === F.veh ? vehicle.year : '';
+    const keep = mk.value;
+    mk.innerHTML = '<option value="">All makes</option>' + makes.map(m => `<option>${m}</option>`).join(''); mk.value = keep;
+    const fillMd = () => {
+      const was = md.value;
+      md.innerHTML = `<option value="">${mk.value ? 'All models' : 'Model'}</option>` + [...new Set(Object.keys(VEHICLES).filter(id => VEHICLES[id][0] === mk.value).map(id => carSplit(id)[0]))]
+        .sort((x, y) => x.localeCompare(y, 'en', { numeric: true })).map(m => `<option>${escF(m)}</option>`).join('');
+      md.disabled = !mk.value; md.value = was;
     };
-    mk.onchange = () => { F.veh = null; sync(); renderParts(true); };
-    md.onchange = () => { F.veh = md.value || null; sync(); renderParts(true); };
-    yr.onchange = () => { if (F.veh && yr.value) { setVehicle(F.veh, +yr.value, false); toast(`Saved ${vName(F.veh, +yr.value)} to My garage`); } };
-    const clr = $('#pvCarClear');
-    clr.onclick = () => { F.veh = null; mk.value = ''; if (vehicle) resetFinder(); sync2(); renderParts(true); };
-    const syncClear = () => { clr.hidden = !(mk.value || F.veh); };
-    const sync0 = sync; const sync2 = () => { sync0(); syncClear(); };
-    mk.onchange = () => { F.veh = null; sync2(); renderParts(true); };
-    md.onchange = () => { F.veh = md.value || null; sync2(); renderParts(true); };
-    pvCarSelects.sync = sync2; sync2();
+    const fillGn = () => {
+      gn.innerHTML = '<option value="">Generation</option>';
+      if (md.value) Object.keys(VEHICLES).filter(id => VEHICLES[id][0] === mk.value && carSplit(id)[0] === md.value).forEach(id => {
+        const g = carSplit(id)[1] || 'All generations', note = genNote(id), o = opt(id, note ? `${g} · ${note}` : g);
+        o.dataset.short = g; if (note) o.dataset.note = note; gn.append(o);
+      });
+      gn.disabled = !md.value;
+    };
+    const sync = () => {
+      if (F.veh && VEHICLES[F.veh]) { mk.value = VEHICLES[F.veh][0]; fillMd(); md.value = carSplit(F.veh)[0]; fillGn(); gn.value = F.veh; }
+      else { fillMd(); fillGn(); }
+      clr.hidden = !(mk.value || F.veh); syncPickers();
+    };
+    if (!pvCarSelects.ready) {
+      pvCarSelects.ready = true;
+      const [pk, pm, pg] = [[mk, 'Make'], [md, 'Model'], [gn, 'Generation']].map(([el, l]) => picker(el, l));
+      const save = id => { F.veh = id; setVehicle(id, 0, false); toast(`Saved ${modelName(id)} to My garage`); };
+      mk.onchange = () => { F.veh = null; md.value = ''; sync(); renderParts(true); if (mk.value) setTimeout(() => pm.open(), 160); };
+      md.onchange = () => {
+        F.veh = null; fillGn();
+        const gens = [...gn.options].filter(o => o.value);
+        if (md.value && gens.length === 1) save(gens[0].value); // one generation only: picked for them
+        sync(); renderParts(true);
+        if (md.value && gens.length > 1) setTimeout(() => pg.open(), 160);
+      };
+      gn.onchange = () => { if (gn.value) save(gn.value); else F.veh = null; sync(); renderParts(true); };
+      clr.onclick = () => { F.veh = null; mk.value = ''; md.value = ''; if (vehicle) resetFinder(); sync(); renderParts(true); pk.open(); };
+    }
+    pvCarSelects.sync = sync; sync();
   };
   const renderParts = resetPage => {
     if (!CAT) return;
@@ -2306,7 +2379,7 @@
     F.cats = new Set((q.get('cat') || '').split(',').filter(Boolean)); F.brands = new Set((q.get('brand') || '').split(',').filter(Boolean));
     F.stock = new Set((q.get('stock') || '').split(',').filter(Boolean)); F.sort = q.get('sort') || 'featured'; F.q = (q.get('q') || '').toLowerCase();
     if (PAGE_T === 'search' && !F.q && window.cx.terms) F.q = String(window.cx.terms).toLowerCase(); // Shopify search page
-    $('#pvSort').value = F.sort; $('#pvSearch').value = F.q;
+    $('#pvSort').value = F.sort; $('#pvSearch').value = F.q; sxSync($('#pvSearch'));
   };
   // Shopify collection pages: the All parts view, limited to that collection's products (new products are added from the store)
   const collectionOnly = async h => {
@@ -2316,7 +2389,6 @@
     for (let page = 1; page <= 8; page++) {
       const r = await fetch(`${ROOT}collections/${h}/products.json?limit=250&page=${page}`).then(x => x.json()).catch(() => ({ products: [] }));
       (r.products || []).forEach(x => {
-        if (HIDDEN_BRANDS.test(x.vendor)) return;
         set.add(x.handle);
         if (!byH[x.handle]) {
           const v = x.variants.find(y => y.available) || x.variants[0] || {}, id = 'h:' + x.handle;
@@ -2349,12 +2421,12 @@
     const c = e.target.closest('[data-chip]');
     if (c) {
       const k = c.dataset.chip, v = c.dataset.v;
-      if (k === 'veh') F.veh = null; else if (k === 'price') { F.min = F.max = null; $('#pvMin').value = $('#pvMax').value = ''; } else if (k === 'q') { F.q = ''; $('#pvSearch').value = ''; } else F[k].delete(v);
+      if (k === 'veh') F.veh = null; else if (k === 'price') { F.min = F.max = null; $('#pvMin').value = $('#pvMax').value = ''; } else if (k === 'q') { F.q = ''; $('#pvSearch').value = ''; sxSync($('#pvSearch')); } else F[k].delete(v);
       pvCarSelects.sync(); renderParts(true);
     }
     if (e.target.closest('[data-pv-reset]') || e.target.closest('#pvReset')) {
       F.veh = null; F.cats.clear(); F.brands.clear(); F.stock.clear(); F.min = F.max = null; F.q = '';
-      $('#pvMin').value = $('#pvMax').value = $('#pvSearch').value = ''; pvCarSelects.sync(); renderParts(true);
+      $('#pvMin').value = $('#pvMax').value = $('#pvSearch').value = ''; sxSync($('#pvSearch')); pvCarSelects.sync(); renderParts(true);
     }
     if (e.target.closest('#pvMore')) { shown += 24; renderParts(); }
     if (e.target.closest('#fBrandMore')) { $('#fBrand').classList.toggle('show-all'); e.target.closest('#fBrandMore').textContent = $('#fBrand').classList.contains('show-all') ? 'Show fewer' : 'Show all brands'; }
@@ -2446,6 +2518,14 @@
     history.pushState(null, '', '#/'); showView('home'); scrollTo(0, 0);
     requestAnimationFrame(() => id === '#finder' ? goFinder() : glide(id));
   }, true);
+  // the logo always goes home: from an inside page it opens the home page at the top, on the home page it glides back up
+  const logo = $('.top .brand');
+  if (logo) logo.addEventListener('click', e => {
+    e.preventDefault();
+    if (PAGE_T !== 'index') { location.href = ROOT; return; }
+    if (current !== 'home') { location.hash = '#/'; scrollTo(0, 0); }
+    else scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
   // close button on the full product page goes back
   $('#pdpClose').addEventListener('click', e => { if (current === 'product') { e.stopImmediatePropagation(); history.length > 1 ? history.back() : (location.hash = '#/parts'); } }, true);
 
