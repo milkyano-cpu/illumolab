@@ -1973,3 +1973,11 @@ html{-webkit-tap-highlight-color:transparent}
 /* a build with an install is a booking request: no payment lines or card logos */
 .co--booking .co__safe,.co--booking .co__pay{display:none}
 .btn--line:hover .btn__chat{animation:none}
+
+/* on a card, under the stock label: when they'd get it */
+.card__when{margin:-8px 0 14px;font-size:12px;line-height:1.3;color:#1f7a3d}
+.card__when--wait{color:#7a5300}
+.grid .card__when{margin:-6px 0 12px}
+
+/* the special order box sits between the options and the buttons */
+#pdpSpecial{margin:4px 0 14px}

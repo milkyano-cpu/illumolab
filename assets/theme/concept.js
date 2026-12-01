@@ -396,6 +396,8 @@
   const STOCK_TXT = { in: 'In stock', preorder: 'Ships from supplier', out: 'Sold out', special: 'Special order' };
   const addLabel = id => stockOf(id) === 'out' ? 'Sold out' : 'Add to build';
   const stockBadge = (id, cls = '') => { const st = stockOf(id); return `<span class="stock stock--${st} ${cls}" title="${st === 'special' ? 'Made for you, ships in 2 to 4 weeks' : st === 'preorder' ? 'Ordered in from the supplier for you' : STOCK_TXT[st]}"><i aria-hidden="true"><b></b><b></b><b></b></i>${STOCK_TXT[st]}${st === 'special' ? '<small> · 2 to 4 weeks</small>' : ''}</span>`; };
+  // under the label on a card, when they'd get it: on the shelf now, or made to order (2 to 4 weeks)
+  const stockWhen = id => { const st = stockOf(id); return st === 'in' ? '<p class="card__when">Available now</p>' : st === 'special' ? '<p class="card__when card__when--wait">Ships in 2 to 4 weeks</p>' : ''; };
   const vName = (id, y) => id && VEHICLES[id] ? `${+y ? y + ' ' : ''}${VEHICLES[id][0]} ${VEHICLES[id][1]}` : '';
   // Always name the exact model and chassis (M2 F87 and M2 G87 are different cars)
   const modelName = id => `${VEHICLES[id][0]} ${VEHICLES[id][1]}`;
@@ -629,7 +631,7 @@
       <p class="card__brand">${p.brand}</p>
       <h4 class="card__title">${p.title}</h4>
       <p class="card__fit">${p.sub || fitsLabel(p)}</p>
-      ${p.from ? '' : stockBadge(p.id, 'card__stock')}
+      ${p.from ? '' : stockBadge(p.id, 'card__stock') + stockWhen(p.id)}
       <div class="card__row">
         <span class="card__price">${p.from ? '<small>from</small>' : ''}${money(p.price)}</span>
         <button class="add${inBuild ? ' is-in' : ''}" data-add="${p.id}"${!inBuild && stockOf(p.id) === 'out' ? ' disabled' : ''}>${inBuild ? 'Added ✓' : addLabel(p.id)}</button>

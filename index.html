@@ -614,6 +614,20 @@
           <p class="pdp__price" id="pdpPrice"></p>
                     <p class="pdp__fit" id="pdpFit"></p>
           <div class="pdp__chips" id="pdpOpts"></div>
+          <!-- special order: right above the buttons, so nobody adds it without seeing the 2 to 4 week wait -->
+          <div class="so" id="pdpSpecial" hidden>
+            <div class="so__mascot" id="soMascot" hidden></div>
+            <div class="so__copy">
+              <b>What's a special order?</b>
+              <p>We order this part in for your car. It lands in 2 to 4 weeks, then we fit it at the lab.</p>
+              <button type="button" class="so__more" id="soMore" aria-expanded="false">Learn more <i>&rarr;</i></button>
+              <ol class="so__steps" id="soSteps" hidden>
+                <li><b>You order</b><span>Lock it in with your car details. We confirm fitment before anything is ordered.</span></li>
+                <li><b>We source it</b><span>Usually 2 to 4 weeks. We'll keep you posted along the way.</span></li>
+                <li><b>Fitted at the lab</b><span>We book your install the day it arrives in Keysborough.</span></li>
+              </ol>
+            </div>
+          </div>
           <div class="pdp__ctas">
             <button class="btn btn--amber btn--full" id="pdpAdd" type="button">Add to build</button>
             <button class="btn btn--black btn--full" id="pdpBook" type="button">Book the install <i>&rarr;</i></button>
@@ -633,19 +647,6 @@
           <div class="also" id="pdpAlsoWrap" hidden>
             <p class="also__title">You may also like</p>
             <div class="also__list" id="pdpAlso"></div>
-          </div>
-          <div class="so" id="pdpSpecial" hidden>
-            <div class="so__mascot" id="soMascot" hidden></div>
-            <div class="so__copy">
-              <b>What's a special order?</b>
-              <p>We order this part in for your car. It lands in 2 to 4 weeks, then we fit it at the lab.</p>
-              <button type="button" class="so__more" id="soMore" aria-expanded="false">Learn more <i>&rarr;</i></button>
-              <ol class="so__steps" id="soSteps" hidden>
-                <li><b>You order</b><span>Lock it in with your car details. We confirm fitment before anything is ordered.</span></li>
-                <li><b>We source it</b><span>Usually 2 to 4 weeks. We'll keep you posted along the way.</span></li>
-                <li><b>Fitted at the lab</b><span>We book your install the day it arrives in Keysborough.</span></li>
-              </ol>
-            </div>
           </div>
         </aside>
       </div>
