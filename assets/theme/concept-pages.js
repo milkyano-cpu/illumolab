@@ -1682,3 +1682,139 @@ window.PAGES = {
   ]
  }
 };
+
+// Suspension had no page on the old site: a short one, built only from what the lab sells and fits.
+window.PAGES['suspension'] = {
+ "group": "Services",
+ "title": "Suspension",
+ "lead": [
+  "Coilovers and lowering springs from AST, Moton, Öhlins, KW, BC Racing, H&R and Eibach, supplied and fitted at our Keysborough lab."
+ ],
+ "img": (window.cx.assets + "cx-s-suspension.jpg"),
+ "facts": [
+  ["Tailored quote", "Every car and setup is different"],
+  ["7 brands", "From road to track"],
+  ["12 months", "Workmanship warranty"]
+ ],
+ "book": "Suspension install",
+ "sections": []
+};
+
+// Service landing pages (#/pages/<handle>): one layout for the six services on the home page.
+// Every price, time and detail here comes from iilumolab's own service pages and store; nothing is made up.
+window.SERVICE_LP = {
+ "ambient-lighting": {
+  "name": "Ambient lighting", "kick": "Bring on the vibes",
+  "line": "A soft, custom glow through your cabin, hidden behind the trim.",
+  "from": "From $1,050",
+  "intro": ["Light your cabin like the factory should have.", "Ambient lighting creates a soothing atmosphere that lifts your interior with a soft, customised glow. Every install is tailored to your car and designed to blend in, for the perfect OEM+ look."],
+  "points": [["Hidden behind the trim", "No loose wires, nothing on show."], ["App controlled", "Colours, brightness and show modes from your phone."], ["Optional touch sensor", "Hidden behind a panel, switch on or change modes with a touch."], ["Done in a day", "Most installs only take a single day."]],
+  "pick": {"h": "Pick your kit", "p": "Two kits, both installed and hidden behind your trim.", "items": [
+   {"t": "AMBIENCE+", "s": "Flowing RGB with animated show modes", "price": "From $1,050 installed", "list": ["Start-up animation (can be turned off)", "Dimmable", "Animated show modes", "Optional haptic touch sensor"]},
+   {"t": "AMBIENCE ZONE", "s": "Up to 3 colours at once", "price": "From $1,050 installed", "list": ["Multi-zone kit, up to 3 colours at once", "Each zone on, off and dimmable on its own", "Optional haptic touch sensor"]}
+  ], "note": "Pricing can vary by car, if extra custom wiring is needed, or if the interior limits what can be fitted."},
+  "incl": {"h": "What's included", "list": ["Dashboard ambient strips", "Door ambient strips", "Door handle lights", "Door cup holder lights", "Footwell lights"], "extra": ["Air vents", "Centre console", "Centre cubby", "Centre cup holder"]},
+  "time": "Most installs take a single day",
+  "shop": {"h": "The kits we fit", "match": "ambien.*kit"},
+  "faq": [
+   ["How much does it cost?", "2 door cars start from $1,050 and 4 door cars from $1,250. The final price depends on your car and any extras."],
+   ["How long does it take?", "Most installs take a single day, so there is less time without your car. It depends on the car and any extras."],
+   ["Can I add more lights later?", "Yes. Air vents, the centre console, cubby and cup holder can be added for an extra cost, priced on the location and the work involved."],
+   ["Is it road legal?", "Rules on lighting colours vary by state. Tell us how you use the car and we will recommend options that suit a road car before we start."]
+  ]
+ },
+ "starlight-roofing": {
+  "name": "Starlight roof", "kick": "Galaxy at your fingertips",
+  "line": "Hundreds of fibre optic stars, set into your headliner by hand.",
+  "from": "From $1,799",
+  "intro": ["Drive under your own night sky.", "Every star is a single fibre optic strand, placed by hand across your roof lining. Hardwired and hidden, with a twinkle effect you control from your phone."],
+  "points": [["Hardwired and hidden", "No messy wiring, everything sits out of sight."], ["Free mobile app", "Controlled over Bluetooth from your phone."], ["Remembers your setting", "Picks up where you left off when you start the car."], ["Twinkle and dim", "A soft twinkling effect, fully dimmable."]],
+  "pick": {"h": "Pick your sky", "p": "Pricing follows the number of stars your roof needs.", "items": [
+   {"t": "Smaller roofs", "s": "450 to 650 stars", "price": "$1,799 to $2,299", "list": ["Single colour twinkle", "App control over Bluetooth", "Dimmable", "Hardwired, all hidden"]},
+   {"t": "Larger roofs", "s": "650 to 1,200+ stars", "price": "$2,299 to $3,000+", "list": ["Single colour twinkle", "App control over Bluetooth", "Dimmable", "Hardwired, all hidden"]}
+  ], "note": "More stars means more work and time, so the final price follows your roof and star count."},
+  "incl": {"h": "Make it yours", "list": ["Dual colour projectors, 2 colours running at once", "Shooting stars"]},
+  "time": "3 to 7 business days, by star count",
+  "faq": [
+   ["How much does a starlight roof cost?", "Smaller roofs (450 to 650 stars) are $1,799 to $2,299. Larger roofs (650 to 1,200+ stars) are $2,299 to $3,000+."],
+   ["How long does it take?", "Most installs take 3 to 7 business days. The more stars, the more work and time it needs."],
+   ["How do I control it?", "With a free mobile app over Bluetooth. It remembers the last setting when you start the car again."],
+   ["Can I have two colours?", "Yes. Dual colour projectors let 2 different colours run at the same time. Shooting stars can be added too."]
+  ]
+ },
+ "body-parts-installs": {
+  "name": "Body kits", "kick": "Upgrade your look",
+  "line": "Lips, skirts, diffusers and full kits, fitted properly.",
+  "from": "Tailored quote",
+  "intro": ["Change the stance, keep the fit.", "As a supplier of leading brands like ADRO, Voltex and Flow Designs, we help you lift the look and aero of your car, then fit it at the lab."],
+  "points": [["Leading brands", "ADRO, Voltex, Flow Designs and more in store."], ["Your parts or ours", "Supply your own if you like."], ["Quoted per car", "Every kit and car is different."], ["12 month warranty", "On all work we do."]],
+  "pick": {"h": "How you want it", "p": "Buy the kit from us, or bring your own.", "items": [
+   {"t": "Supplied and fitted", "s": "Your kit from our range", "price": "Tailored quote", "list": ["ADRO, Voltex, Flow Designs and more", "Fitted at our Keysborough lab"]},
+   {"t": "Fitted only", "s": "You bring the parts", "price": "Tailored quote", "list": ["Any brand of body parts", "Fitted at our Keysborough lab", "Workmanship covered for 12 months"]}
+  ], "note": "There are a lot of variables with body parts, so every job gets its own quote."},
+  "time": "Quoted per car and kit",
+  "shop": {"h": "Kits we fit", "cat": "Body kits"},
+  "faq": [
+   ["How much does it cost to fit?", "There are a lot of variables with body parts, so get in touch for a tailored quote."],
+   ["Can I supply my own body parts?", "Yes, you are welcome to supply your own. Get in touch for a quote. We can't cover the warranty on parts you supply."],
+   ["Will it void my car's warranty?", "Fitting aftermarket parts does not automatically void a new car warranty in Australia. If you are unsure, ask us before you book."]
+  ]
+ },
+ "suspension": {
+  "name": "Suspension", "kick": "Handling & aesthetics sorted",
+  "line": "Sit lower, turn in sharper. Coilovers and springs, fitted at the lab.",
+  "from": "Tailored quote",
+  "intro": ["The right height, the right feel.", "From a daily that sits better to a car set up for the track, we supply and fit coilovers and lowering springs from the brands we trust."],
+  "points": [["Coilovers", "AST, Moton, Öhlins, KW and BC Racing."], ["Lowering springs", "H&R and Eibach."], ["Quoted per car", "Every car and setup is different."], ["12 month warranty", "On all work we do."]],
+  "pick": {"h": "Pick your setup", "p": "Two ways to change how your car sits and drives.", "items": [
+   {"t": "Coilovers", "s": "Adjustable height and feel", "price": "Tailored quote", "list": ["AST, Moton, Öhlins, KW, BC Racing", "Set the ride height you want", "Supplied and fitted at the lab"]},
+   {"t": "Lowering springs", "s": "A simple drop", "price": "Tailored quote", "list": ["H&R and Eibach", "Keeps your factory dampers", "Supplied and fitted at the lab"]}
+  ]},
+  "time": "We give you a time when you book",
+  "shop": {"h": "Suspension we fit", "cat": "Suspension"},
+  "faq": [
+   ["How much does it cost?", "It depends on your car and the parts, so get in touch with your make and model for a quote."],
+   ["How long does it take?", "Every car is different. We will give you a time when you book."],
+   ["Will it void my car's warranty?", "Fitting aftermarket parts does not automatically void a new car warranty in Australia. If you are unsure, ask us before you book."]
+  ]
+ },
+ "exhaust-installs": {
+  "name": "Exhausts", "kick": "Amp up the volume",
+  "line": "A better note and better flow, supplied and fitted.",
+  "from": "From $200",
+  "intro": ["Hear the difference.", "After a better exhaust note and more performance? We supply and fit leading brands like INVIDIA, X-Force, Milltek and Fi Exhaust, and help you find the right match."],
+  "points": [["Leading brands", "INVIDIA, X-Force, Milltek, Fi Exhaust."], ["Valve control", "Wiring to a control box like X-Force VAREX."], ["About an hour", "For most simple cat-back systems."], ["Your system or ours", "Supply your own if you like."]],
+  "pick": {"h": "Pick your install", "p": "Fitting prices for the most common jobs.", "items": [
+   {"t": "Cat-back install", "s": "Bolt-on systems", "price": "From $200", "list": ["Most fitted in about an hour", "Your system or one from our range"]},
+   {"t": "With valve control", "s": "Wired to a control box", "price": "From $450", "list": ["e.g. X-Force VAREX", "Switch the valves from inside the car"]}
+  ], "note": "For everything else, get in touch for a quote."},
+  "time": "About an hour for most cat-backs",
+  "shop": {"h": "Exhausts we fit", "cat": "Exhaust"},
+  "faq": [
+   ["How much does an exhaust install cost?", "Cat-back installs start from $200. With wiring to a control box (e.g. X-Force VAREX) they start from $450. Anything else, get in touch for a quote."],
+   ["Can I supply my own exhaust?", "Yes, you are welcome to supply your own system. Get in touch for a quote."],
+   ["How long does it take?", "Most simple cat-back systems are fitted in roughly 1 hour."],
+   ["Is it road legal?", "Rules on exhaust noise vary by state. Tell us how you use the car and we will recommend options that suit a road car before we start."]
+  ]
+ },
+ "dashcam-installs": {
+  "name": "Dash cams", "kick": "Protected front & rear",
+  "line": "Front and rear cameras, hardwired into your fusebox.",
+  "from": "Hardwired as standard",
+  "intro": ["Always recording. Never in the way.", "As an authorised BlackVue supplier and installer, our installs are done to a high standard with warranty. Prefer another brand? Bring your own and we will fit it."],
+  "points": [["Hardwired as standard", "Into your fusebox, not the lighter socket."], ["Authorised BlackVue", "Supplier and installer."], ["Parking mode", "Keeps watching while you're parked."], ["Done in hours", "Most installs take 1.5 to 2 hours."]],
+  "pick": {"h": "How you want it", "p": "A BlackVue from us, or your own camera.", "items": [
+   {"t": "BlackVue, supplied and fitted", "s": "Authorised supplier and installer", "price": "Camera + install", "list": ["e.g. DR970X 2CH: 4K front, Full HD rear", "Native parking mode", "Built-in Wi-Fi and GPS", "Hardwired into your fusebox"]},
+   {"t": "Your own dash cam", "s": "Any brand", "price": "Install only", "list": ["Hardwired into your fusebox", "Fitted at our Keysborough lab"]}
+  ]},
+  "incl": {"h": "Add-ons", "list": ["LTE module: get alerts and view your cameras from anywhere (needs a data SIM)", "Backup battery: longer parking mode without draining your car's battery"]},
+  "time": "Most installs take 1.5 to 2 hours",
+  "shop": {"h": "Cameras and add-ons", "brand": "BLACKVUE"},
+  "faq": [
+   ["Is it hardwired?", "Yes. All our dash cam installs are hardwired into your fusebox, not powered from the cigarette lighter."],
+   ["Can I bring my own dash cam?", "Yes. We welcome other brands. We can't cover the warranty on parts you supply."],
+   ["How long does it take?", "Most installs take about 1.5 to 2 hours. Some cars need more time."],
+   ["What does the backup battery do?", "It keeps the dash cam powered without relying on your car's battery, for much longer parking mode times."]
+  ]
+ }
+};

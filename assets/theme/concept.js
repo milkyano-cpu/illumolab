@@ -631,6 +631,7 @@
   const RESULT_CAP = 12;
   const matches = () => mode === 'services' ? SERVICES : (CAT || []).filter(p => fitsCar(p, vehicle.id)).sort(SORTS.featured);
 
+  const LP_OF = { i0: 'ambient-lighting', i1: 'starlight-roofing', i3: 'dashcam-installs', i4: 'body-parts-installs', i5: 'exhaust-installs', i6: 'suspension' };
   const card = p => {
     const inBuild = build.includes(p.id);
     const photo = p.img.startsWith('s-');
@@ -640,6 +641,7 @@
       <p class="card__brand">${p.brand}</p>
       <h4 class="card__title">${p.title}</h4>
       <p class="card__fit">${p.sub || fitsLabel(p)}</p>
+      ${LP_OF[p.id] ? `<a class="card__more" href="#/pages/${LP_OF[p.id]}">Learn more <i>&rarr;</i></a>` : ''}
       ${p.from ? '' : stockBadge(p.id, 'card__stock') + stockWhen(p.id)}
       <div class="card__row">
         <span class="card__price">${p.from ? '<small>from</small>' : ''}${money(p.price)}</span>
@@ -1097,7 +1099,8 @@
     toast(`Showing parts for the ${v[0]} ${v[1]}`);
   });
 
-  $$('[data-rail]').forEach(r => {
+  const initRail = r => {
+    if (r.dataset.on) return; r.dataset.on = 1;
     const t = $('.rail__track', r), bar = $('.rail__bar i', r);
     const upd = () => {
       const max = t.scrollWidth - t.clientWidth, w = Math.max(.12, t.clientWidth / t.scrollWidth);
@@ -1113,7 +1116,8 @@
     addEventListener('pointerup', () => { if (!down) return; down = false; t.style.scrollSnapType = ''; });
     t.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     t.addEventListener('dragstart', e => e.preventDefault());
-  });
+  };
+  $$('[data-rail]').forEach(initRail);
 
 
   /* ---------- Photos to leave out: other dealers' or detailers' shots (plates, watermarks), listed by file name ---------- */
@@ -1347,7 +1351,7 @@
     renderBuild(true); pdpPaint();
   });
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-add],[data-remove]')) return;
+    if (e.target.closest('[data-add],[data-remove],.card__more')) return;
     const t = e.target.closest('[data-pdp]');
     if (t && !(t.closest('.rail__track') && t.closest('.rail__track').dataset.dragged)) openPdp(t.dataset.pdp);
   });
@@ -1803,7 +1807,102 @@
       ${j.sections.map(pgSec).join('')}
       <p class="pg__small">All applications are strictly confidential.</p>
     </article>`).join('');
+  /* ---------- Service landing pages: one layout for the six home-page services (#/pages/<handle>) ---------- */
+  const LP = window.SERVICE_LP || {};
+  const LP_WHY = [['12 months', 'Workmanship warranty on all our work'], ['Since 2019', 'Started as iilumo’s custom lighting lab'], ['Keysborough', 'Visit the lab for a demo or advice'], ['Afterpay & Zip', 'Pay in instalments at checkout']];
+  const lpImg = (u, w) => u + (u.includes('?') ? '&' : '?') + 'width=' + w;
+  const lpShopFill = async (slug, lp) => {
+    const box = $('#lpShop'); if (!box || !lp.shop) return;
+    await loadCatalog();
+    if (!$('#lpShop') || $('#lpShop') !== box) return; // the page changed while the parts loaded
+    const sh = lp.shop, re = sh.match && new RegExp(sh.match, 'i');
+    let list = (CAT || []).filter(p => sh.cat ? p.cat === sh.cat : sh.brand ? (p.brand || '').toUpperCase() === sh.brand : re.test(p.title));
+    let mine = false;
+    if (vehicle) { const f = list.filter(p => p.fits !== '*' && fitsCar(p, vehicle.id)); if (f.length >= 3) { list = f; mine = true; } }
+    list = list.sort(SORTS.featured).slice(0, 10);
+    if (!list.length) return;
+    const all = sh.cat ? `#/parts?${mine ? 'car=' + vehicle.id + '&' : ''}cat=${encodeURIComponent(sh.cat)}` : sh.brand ? `#/brands/${brandSlug(sh.brand)}` : '#/brands/iilumo';
+    $('h2', box).textContent = sh.h + (mine ? ` for your ${modelName(vehicle.id)}` : '');
+    $('.lp-head a', box).href = all;
+    $('.rail__track', box).innerHTML = list.map(card).join('');
+    box.hidden = false; initRail($('.rail', box));
+  };
+  const renderLP = (slug, p, lp) => {
+    const vp = $('#viewPage'); vp.classList.add('is-lp');
+    const book = `<button type="button" class="btn btn--amber" data-book-page="${esc(p.book)}">Book now <i>&rarr;</i></button>`;
+    const li = arr => `<ul class="lp-list">${arr.map(x => `<li>${x}</li>`).join('')}</ul>`;
+    const others = Object.keys(LP).filter(k => k !== slug && PG[k]);
+    const img = p.img || '';
+    $('#pgBody').innerHTML = `
+      <header class="lp-hero" style="--img:url('${lpImg(img, 2000)}');--img-s:url('${lpImg(img, 1000)}')">
+        <nav class="crumbs lp-hero__crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span><span>Services</span><span>/</span><b>${lp.name}</b></nav>
+        <div class="lp-hero__in">
+          <p class="lp-hero__kick">${lp.kick}</p>
+          <h1 class="lp-hero__title">${lp.name}</h1>
+          <p class="lp-hero__line">${lp.line}</p>
+          <div class="lp-hero__ctas">${book}<button type="button" class="btn btn--ghost" data-lp-jump="#lpPick">See options <i>&darr;</i></button></div>
+          <p class="lp-hero__from">${lp.from}</p>
+        </div>
+      </header>
+      ${p.facts.length ? `<div class="lp-facts reveal">${p.facts.map(([b, t]) => `<div class="lp-fact"><b>${b}</b><span>${t}</span></div>`).join('')}</div>` : ''}
+      <section class="lp-intro reveal"><h2 class="lp-h">${lp.intro[0]}</h2><p>${lp.intro[1]}</p></section>
+      <div class="lp-points reveal">${lp.points.map(([t, d], i) => `<div class="lp-point"><span class="lp-point__n">${String(i + 1).padStart(2, '0')}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
+      <section class="lp-sec reveal" id="lpPick">
+        <header class="lp-head lp-head--c"><h2 class="lp-h">${lp.pick.h}</h2><p>${lp.pick.p}</p></header>
+        <div class="lp-pick">${lp.pick.items.map(o => `<article class="lp-opt">
+          <p class="lp-opt__s">${o.s}</p><h3 class="lp-opt__t">${o.t}</h3>
+          <p class="lp-opt__price">${o.price}</p>
+          ${li(o.list)}
+          <button type="button" class="btn btn--black btn--full" data-book-page="${esc(p.book + ': ' + o.t)}">Book this <i>&rarr;</i></button>
+        </article>`).join('')}</div>
+        ${lp.pick.note ? `<p class="lp-note">${lp.pick.note}</p>` : ''}
+      </section>
+      ${lp.incl ? `<section class="lp-sec reveal">
+        <header class="lp-head lp-head--c"><h2 class="lp-h">${lp.incl.h}</h2></header>
+        <div class="lp-incl">${li(lp.incl.list)}</div>
+        ${lp.incl.extra ? `<p class="lp-sub">Extras, priced on the work</p><div class="lp-tags">${lp.incl.extra.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
+      </section>` : ''}
+      <section class="lp-sec reveal">
+        <header class="lp-head lp-head--c"><h2 class="lp-h">How it works</h2></header>
+        <ol class="lp-steps">
+          <li><span>1</span><b>Book a time</b><p>Request a time online or call us. Installs are by appointment.</p></li>
+          <li><span>2</span><b>Drop it at the lab</b><p>22 Atlantic Drive, Keysborough. Mon to Fri 9 to 5, Sat 10 to 2.</p></li>
+          <li><span>3</span><b>Drive away</b><p>${lp.time}.</p></li>
+        </ol>
+      </section>
+      ${lp.shop ? `<section class="lp-sec lp-shop" id="lpShop" hidden>
+        <header class="lp-head"><h2 class="lp-h">${lp.shop.h}</h2><a class="pill pill--outline" href="#/parts">See all <i>&rarr;</i></a></header>
+        <div class="rail" data-rail><div class="rail__track"></div><div class="rail__bar"><i></i></div></div>
+      </section>` : ''}
+      <section class="lp-sec reveal">
+        <header class="lp-head lp-head--c"><h2 class="lp-h">Why iilumolab</h2></header>
+        <div class="lp-facts lp-facts--why">${LP_WHY.map(([b, t]) => `<div class="lp-fact"><b>${b}</b><span>${t}</span></div>`).join('')}</div>
+      </section>
+      <section class="lp-sec reveal">
+        <header class="lp-head lp-head--c"><h2 class="lp-h">Questions</h2></header>
+        <div class="pg__faq lp-faq">${lp.faq.map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join('')}
+          <details><summary>Is your work under warranty?</summary><div><p>All work we perform has a 12 month workmanship warranty. See the <a href="#/pages/warranty-policy">warranty policy</a> for the details.</p></div></details>
+          <details><summary>Do you need a deposit?</summary><div><p>Some bookings need a deposit, as we set aside time and parts for the job. Cancel 7+ days ahead for a full refund of the deposit. See the <a href="#/pages/booking-policy">booking policy</a>.</p></div></details>
+        </div>
+      </section>
+      <section class="lp-sec reveal">
+        <header class="lp-head lp-head--c"><h2 class="lp-h">More from the lab</h2></header>
+        <div class="lp-more">${others.map(k => `<a class="lp-more__a" href="#/pages/${k}" style="--img:url('${lpImg(PG[k].img, 600)}')"><span class="lp-more__k">${LP[k].kick}</span><b>${LP[k].name}</b><span class="lp-more__go">Learn more <i>&rarr;</i></span></a>`).join('')}</div>
+      </section>
+      <section class="pg__cta reveal">
+        <div><h2>Ready when you are.</h2><p>Book a time at the Keysborough lab, or ask our team anything first.</p></div>
+        <div class="pg__ctas">${book}<a class="btn btn--line" href="tel:0483939304">Call our team</a></div>
+      </section>`;
+    document.title = `${p.title} | iilumolab`;
+    $$('.reveal', $('#pgBody')).forEach(el => rio.observe(el));
+    lpShopFill(slug, lp);
+  };
+  document.addEventListener('click', e => {
+    const j = e.target.closest('[data-lp-jump]'); if (j) { e.preventDefault(); glide(j.dataset.lpJump); }
+  });
+
   const renderPage = slug => {
+    $('#viewPage').classList.remove('is-lp');
     $('#viewPage').classList.toggle('is-rewards', slug === 'iilumo-rewards'); // its own St Kilda sunset look
     $('#viewPage').classList.remove('is-brands');
     if (slug === 'iilumo-rewards') return renderRewards();
@@ -1813,6 +1912,7 @@
       p = { group: 'Info', title: window.cx.pageTitle, lead: [], facts: [], sections: [], html: box ? box.innerHTML : '' };
     }
     if (!p) { location.hash = '#/'; return; }
+    if (LP[slug]) return renderLP(slug, p, LP[slug]);
     const svc = p.group === 'Services';
     const ctas = `${p.book ? `<button type="button" class="btn btn--amber" data-book-page="${esc(p.book)}">Book now <i>&rarr;</i></button>` : ''}
       ${(p.links || []).map(([t, u]) => `<a class="btn btn--black" href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t} <i>&rarr;</i></a>`).join('')}
@@ -1969,7 +2069,7 @@
 
   // #/brands: every brand A to Z, with a search box and letter jumps
   const renderBrands = slug => {
-    const vp = $('#viewPage'); vp.classList.remove('is-rewards'); vp.classList.add('is-brands');
+    const vp = $('#viewPage'); vp.classList.remove('is-rewards', 'is-lp'); vp.classList.add('is-brands');
     if (!CAT) {
       $('#pgBody').innerHTML = '<div class="empty bx__wait">Loading the brands&hellip;</div>';
       loadCatalog().then(() => { if (location.hash.startsWith('#/brands')) renderBrands(slug); });
