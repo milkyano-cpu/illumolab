@@ -2085,3 +2085,74 @@ html{-webkit-tap-highlight-color:transparent}
   .lp-point__n{grid-row:span 2;margin:3px 0 0}
   .lp-point b{font-size:16px;margin-bottom:4px}
 }
+
+/* Service landing pages are dark: near-black page, charcoal cards, white type, amber stays the one accent */
+#viewPage.is-lp{--lp-bg:#0e0e10;--lp-card:#17171a;--lp-line:rgba(255,255,255,.08);--lp-mute:rgba(255,255,255,.62);background:linear-gradient(180deg,var(--lp-bg) 0,var(--lp-bg) calc(100% - 320px),#1a1b1e 100%);color:#fff}
+#viewPage.is-lp .lp-h,#viewPage.is-lp .lp-fact b,#viewPage.is-lp .lp-point b,#viewPage.is-lp .lp-opt__t,#viewPage.is-lp .lp-steps b,#viewPage.is-lp .lp-list li{color:#fff}
+#viewPage.is-lp .lp-intro p,#viewPage.is-lp .lp-head p,#viewPage.is-lp .lp-fact span,#viewPage.is-lp .lp-point p,#viewPage.is-lp .lp-opt__s,#viewPage.is-lp .lp-steps p,#viewPage.is-lp .lp-sub{color:var(--lp-mute)}
+#viewPage.is-lp .lp-note{color:rgba(255,255,255,.45)}
+#viewPage.is-lp :is(.lp-fact,.lp-point,.lp-opt,.lp-steps li,.lp-incl .lp-list li,.pg__faq details){background:var(--lp-card);box-shadow:inset 0 0 0 1px var(--lp-line)}
+#viewPage.is-lp .lp-hero{box-shadow:inset 0 0 0 1px var(--lp-line)}
+#viewPage.is-lp .lp-point__n{color:var(--amber)}
+#viewPage.is-lp .lp-opt__price{background:rgba(255,255,255,.08);color:#fff}
+#viewPage.is-lp .lp-opt .btn--black{background:#fff;color:var(--ink)}
+#viewPage.is-lp .lp-opt .btn--black:hover{background:var(--amber)}
+#viewPage.is-lp .lp-steps span{background:#fff;color:var(--ink)}
+#viewPage.is-lp .lp-tags span{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);color:#fff}
+#viewPage.is-lp .pill--outline{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4);color:#fff}
+#viewPage.is-lp .pill--outline:hover{background:#fff;color:var(--ink)}
+#viewPage.is-lp .pg__faq summary{color:#fff}
+#viewPage.is-lp .pg__faq summary::after{color:var(--lp-mute)}
+#viewPage.is-lp .pg__faq details > div{color:var(--lp-mute)}
+#viewPage.is-lp .pg__faq a{color:#fff}
+#viewPage.is-lp .pg__cta{background:var(--lp-card);box-shadow:inset 0 0 0 1px var(--lp-line)}
+#viewPage.is-lp .lp-shop .rail__bar{background:rgba(255,255,255,.14)}
+#viewPage.is-lp .lp-shop .rail__bar i{background:#fff}
+#viewPage.is-lp .lp-more__a{box-shadow:inset 0 0 0 1px var(--lp-line)}
+
+/* reels: four even vertical videos */
+.lp-reels__row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lp-reel{margin:0;min-width:0}
+.lp-reel__box{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#17171a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lp-reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lp-reel figcaption{margin-top:12px;text-align:center;font-size:14px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-reel__snd{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(14,14,16,.55);color:#fff;transition:background .3s}
+.lp-reel__snd:hover{background:rgba(14,14,16,.8)}
+.lp-reel__snd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lp-reel__snd svg path:first-child{fill:currentColor}
+.lp-reel__snd .on{display:none}
+.lp-reel.is-snd .lp-reel__snd{background:var(--amber);color:var(--ink)}
+.lp-reel.is-snd .lp-reel__snd .on{display:block}
+.lp-reel.is-snd .lp-reel__snd .off{display:none}
+.lp-reels__more{display:flex;justify-content:center;margin-top:28px}
+@media (max-width:720px){
+  .lp-reels__row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(-1 * var(--indent));padding-inline:var(--indent);scroll-padding-inline:var(--indent)}
+  .lp-reels__row::-webkit-scrollbar{display:none}
+  .lp-reel{flex:0 0 64%;scroll-snap-align:start}
+}
+/* included items: an odd last row sits centred, never a hole on the right */
+.lp-incl .lp-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.lp-incl .lp-list li{flex:0 1 calc((100% - 20px) / 3);min-width:0}
+@media (max-width:900px){.lp-incl .lp-list li{flex-basis:calc((100% - 10px) / 2)}}
+@media (max-width:560px){.lp-incl .lp-list li{flex-basis:100%}}
+.lp-hero{justify-content:flex-end}
+/* parts cards on the dark landing pages keep the site's own card look */
+#viewPage.is-lp .card{color:var(--ink)}
+/* 4 parts or fewer: centred row of even cards instead of a half-empty rail */
+.lp-shop.is-few .rail{margin-inline:0}
+.lp-shop.is-few .rail__track{display:flex;justify-content:center;overflow:visible;padding-inline:0;scroll-snap-type:none}
+.lp-shop.is-few .rail__track > *{flex:0 1 300px;min-width:0}
+.lp-shop.is-few .rail__bar{display:none}
+@media (max-width:720px){
+  .lp-shop.is-few .rail{margin-inline:calc(-1 * var(--indent))}
+  .lp-shop.is-few .rail__track{display:grid;justify-content:start;overflow-x:auto;padding-inline:var(--indent);scroll-snap-type:x mandatory}
+}
+/* footer sign-up arrow: dark on amber like every other amber button */
+.news button{color:var(--ink);font-weight:600;transition:background .3s}
+.news button:hover{background:var(--amber-d)}
+/* a centred short row: every card the same height, buttons on one line */
+.lp-shop.is-few .rail__track{align-items:stretch}
+.lp-shop.is-few .card{height:auto}
+/* while a dark landing page is open the whole window is dark (no light edge or light scrollbar) */
+html.lp-dark{background:#0e0e10;color-scheme:dark}
+html.lp-dark body{background:#0e0e10}

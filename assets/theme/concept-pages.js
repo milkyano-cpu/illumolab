@@ -1710,12 +1710,18 @@ window.SERVICE_LP = {
   "intro": ["Light your cabin like the factory should have.", "Ambient lighting creates a soothing atmosphere that lifts your interior with a soft, customised glow. Every install is tailored to your car and designed to blend in, for the perfect OEM+ look."],
   "points": [["Hidden behind the trim", "No loose wires, nothing on show."], ["App controlled", "Colours, brightness and show modes from your phone."], ["Optional touch sensor", "Hidden behind a panel, switch on or change modes with a touch."], ["Done in a day", "Most installs only take a single day."]],
   "pick": {"h": "Pick your kit", "p": "Two kits, both installed and hidden behind your trim.", "items": [
-   {"t": "AMBIENCE+", "s": "Flowing RGB with animated show modes", "price": "From $1,050 installed", "list": ["Start-up animation (can be turned off)", "Dimmable", "Animated show modes", "Optional haptic touch sensor"]},
-   {"t": "AMBIENCE ZONE", "s": "Up to 3 colours at once", "price": "From $1,050 installed", "list": ["Multi-zone kit, up to 3 colours at once", "Each zone on, off and dimmable on its own", "Optional haptic touch sensor"]}
+   {"t": "AMBIENCE+", "s": "Flowing RGB with animated show modes", "price": "From $1,050", "list": ["Start-up animation (can be turned off)", "Dimmable", "Animated show modes", "Optional haptic touch sensor"]},
+   {"t": "AMBIENCE ZONE", "s": "Up to 3 colours at once", "price": "From $1,050", "list": ["Multi-zone kit, up to 3 colours at once", "Each zone on, off and dimmable on its own", "Optional haptic touch sensor"]}
   ], "note": "Pricing can vary by car, if extra custom wiring is needed, or if the interior limits what can be fitted."},
   "incl": {"h": "What's included", "list": ["Dashboard ambient strips", "Door ambient strips", "Door handle lights", "Door cup holder lights", "Footwell lights"], "extra": ["Air vents", "Centre console", "Centre cubby", "Centre cup holder"]},
   "time": "Most installs take a single day",
   "shop": {"h": "The kits we fit", "match": "ambien.*kit"},
+  "reels": [
+   {"v": "reel-ambient-cayenne.mp4", "poster": "reel-ambient-cayenne.jpg", "cap": "Porsche Cayenne, Ambience+", "ig": "DcP1N6czWEV"},
+   {"v": "reel-ambient-palisade.mp4", "poster": "reel-ambient-palisade.jpg", "cap": "Hyundai Palisade, Ambience+", "ig": "DPgKvGsk7TY"},
+   {"v": "reel-ambient-rs3.mp4", "poster": "reel-ambient-rs3.jpg", "cap": "Audi RS3, three zones", "ig": "DOVi7Vck2GX"},
+   {"v": "reel-ambient-gtr.mp4", "poster": "reel-ambient-gtr.jpg", "cap": "Nissan GT-R, Ambience+ and stars", "ig": "DQBq7fHgF_x"}
+  ],
   "faq": [
    ["How much does it cost?", "2 door cars start from $1,050 and 4 door cars from $1,250. The final price depends on your car and any extras."],
    ["How long does it take?", "Most installs take a single day, so there is less time without your car. It depends on the car and any extras."],
@@ -1809,7 +1815,7 @@ window.SERVICE_LP = {
   ]},
   "incl": {"h": "Add-ons", "list": ["LTE module: get alerts and view your cameras from anywhere (needs a data SIM)", "Backup battery: longer parking mode without draining your car's battery"]},
   "time": "Most installs take 1.5 to 2 hours",
-  "shop": {"h": "Cameras and add-ons", "brand": "BLACKVUE"},
+  "shop": {"h": "Cameras and add-ons", "brand": "BLACKVUE", "anycar": true},
   "faq": [
    ["Is it hardwired?", "Yes. All our dash cam installs are hardwired into your fusebox, not powered from the cigarette lighter."],
    ["Can I bring my own dash cam?", "Yes. We welcome other brands. We can't cover the warranty on parts you supply."],

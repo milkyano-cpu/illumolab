@@ -694,6 +694,7 @@
   $('#searchClear').addEventListener('click', () => { resetFinder(); pkMake.open(); });
 
   const updateVehicleUI = () => {
+    document.dispatchEvent(new Event('cx:car')); // pages that show parts for the car refresh themselves
     const btn = $('#myVehicleBtn');
     btn.classList.toggle('has-veh', !!vehicle);
     $('#myVehicleLabel').textContent = vehicle ? modelName(vehicle.id) : garage.length ? 'My garage' : 'Add my vehicle';
@@ -1811,31 +1812,62 @@
   const LP = window.SERVICE_LP || {};
   const LP_WHY = [['12 months', 'Workmanship warranty on all our work'], ['Since 2019', 'Started as iilumo’s custom lighting lab'], ['Keysborough', 'Visit the lab for a demo or advice'], ['Afterpay & Zip', 'Pay in instalments at checkout']];
   const lpImg = (u, w) => u + (u.includes('?') ? '&' : '?') + 'width=' + w;
+  let lpNow = null;
+  document.addEventListener('cx:car', () => { if (lpNow && current === 'page' && $('#lpShop')) lpShopFill(...lpNow); });
   const lpShopFill = async (slug, lp) => {
     const box = $('#lpShop'); if (!box || !lp.shop) return;
     await loadCatalog();
     if (!$('#lpShop') || $('#lpShop') !== box) return; // the page changed while the parts loaded
     const sh = lp.shop, re = sh.match && new RegExp(sh.match, 'i');
     let list = (CAT || []).filter(p => sh.cat ? p.cat === sh.cat : sh.brand ? (p.brand || '').toUpperCase() === sh.brand : re.test(p.title));
+    // personalised to the saved car: its own parts when the store has any; parts that fit every car (ambient kits,
+    // dash cams) count as the car's too; no parts for the car = the general list, no car named
     let mine = false;
-    if (vehicle) { const f = list.filter(p => p.fits !== '*' && fitsCar(p, vehicle.id)); if (f.length >= 3) { list = f; mine = true; } }
+    if (vehicle) {
+      const own = list.filter(p => p.fits !== '*' && fitsCar(p, vehicle.id));
+      if (own.length) { list = own; mine = true; }
+      else if (list.length && (sh.anycar || list.every(p => p.fits === '*'))) mine = true;
+    }
     list = list.sort(SORTS.featured).slice(0, 10);
     if (!list.length) return;
     const all = sh.cat ? `#/parts?${mine ? 'car=' + vehicle.id + '&' : ''}cat=${encodeURIComponent(sh.cat)}` : sh.brand ? `#/brands/${brandSlug(sh.brand)}` : '#/brands/iilumo';
     $('h2', box).textContent = sh.h + (mine ? ` for your ${modelName(vehicle.id)}` : '');
     $('.lp-head a', box).href = all;
     $('.rail__track', box).innerHTML = list.map(card).join('');
+    $('.rail__track', box).scrollLeft = 0;
+    box.classList.toggle('is-few', list.length <= 4); // a short row sits centred, no rail
     box.hidden = false; initRail($('.rail', box));
   };
+  // reels play muted only while on screen (and not at all with reduced motion); the speaker button turns one reel's sound on
+  let reelIO = null;
+  const lpReels = () => {
+    if (reelIO) reelIO.disconnect();
+    const vids = $$('.lp-reel video', $('#pgBody')); if (!vids.length) return;
+    const load = v => { if (v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; } };
+    reelIO = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { load(v); if (!reduce) v.play().catch(() => {}); }
+      else { v.pause(); if (!v.muted) { v.muted = true; v.closest('.lp-reel').classList.remove('is-snd'); } }
+    }), { threshold: .45 });
+    vids.forEach(v => reelIO.observe(v));
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-reel-snd]'); if (!b) return;
+    const fig = b.closest('.lp-reel'), v = $('video', fig), on = v.muted;
+    $$('.lp-reel').forEach(f => { const o = $('video', f); if (o !== v) { o.muted = true; f.classList.remove('is-snd'); } });
+    if (v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; }
+    v.muted = !on; fig.classList.toggle('is-snd', on); b.setAttribute('aria-label', on ? 'Sound off' : 'Sound on');
+    if (on) v.play().catch(() => {});
+  });
   const renderLP = (slug, p, lp) => {
-    const vp = $('#viewPage'); vp.classList.add('is-lp');
+    lpNow = [slug, lp];
+    const vp = $('#viewPage'); vp.classList.add('is-lp'); document.documentElement.classList.add('lp-dark');
     const book = `<button type="button" class="btn btn--amber" data-book-page="${esc(p.book)}">Book now <i>&rarr;</i></button>`;
     const li = arr => `<ul class="lp-list">${arr.map(x => `<li>${x}</li>`).join('')}</ul>`;
     const others = Object.keys(LP).filter(k => k !== slug && PG[k]);
     const img = p.img || '';
     $('#pgBody').innerHTML = `
       <header class="lp-hero" style="--img:url('${lpImg(img, 2000)}');--img-s:url('${lpImg(img, 1000)}')">
-        <nav class="crumbs lp-hero__crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span><span>Services</span><span>/</span><b>${lp.name}</b></nav>
         <div class="lp-hero__in">
           <p class="lp-hero__kick">${lp.kick}</p>
           <h1 class="lp-hero__title">${lp.name}</h1>
@@ -1847,6 +1879,15 @@
       ${p.facts.length ? `<div class="lp-facts reveal">${p.facts.map(([b, t]) => `<div class="lp-fact"><b>${b}</b><span>${t}</span></div>`).join('')}</div>` : ''}
       <section class="lp-intro reveal"><h2 class="lp-h">${lp.intro[0]}</h2><p>${lp.intro[1]}</p></section>
       <div class="lp-points reveal">${lp.points.map(([t, d], i) => `<div class="lp-point"><span class="lp-point__n">${String(i + 1).padStart(2, '0')}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
+      ${lp.reels && lp.reels.length ? `<section class="lp-sec lp-reels reveal">
+        <header class="lp-head lp-head--c"><h2 class="lp-h">${lp.reels_h || 'See it in the dark'}</h2><p>Recent installs from the lab, straight from our Instagram.</p></header>
+        <div class="lp-reels__row">${lp.reels.map(r => `<figure class="lp-reel">
+          <div class="lp-reel__box"><video muted loop playsinline preload="none" poster="${r.poster ? lpImg(src(r.poster, 0), 700) : ''}" data-src="${/^https?:|^\/\//.test(r.v) ? r.v : src(r.v, 0)}"></video>
+            <button type="button" class="lp-reel__snd" aria-label="Sound on" data-reel-snd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 10 4 4m0-4-4 4"/></svg></button></div>
+          <figcaption>${r.cap}</figcaption>
+        </figure>`).join('')}</div>
+        <div class="lp-reels__more"><a class="pill pill--outline" href="https://www.instagram.com/iilumolab/" target="_blank" rel="noopener">Follow @iilumolab <i>&rarr;</i></a></div>
+      </section>` : ''}
       <section class="lp-sec reveal" id="lpPick">
         <header class="lp-head lp-head--c"><h2 class="lp-h">${lp.pick.h}</h2><p>${lp.pick.p}</p></header>
         <div class="lp-pick">${lp.pick.items.map(o => `<article class="lp-opt">
@@ -1896,13 +1937,15 @@
     document.title = `${p.title} | iilumolab`;
     $$('.reveal', $('#pgBody')).forEach(el => rio.observe(el));
     lpShopFill(slug, lp);
+    lpReels();
   };
   document.addEventListener('click', e => {
     const j = e.target.closest('[data-lp-jump]'); if (j) { e.preventDefault(); glide(j.dataset.lpJump); }
   });
 
   const renderPage = slug => {
-    $('#viewPage').classList.remove('is-lp');
+    lpNow = null;
+    $('#viewPage').classList.remove('is-lp'); document.documentElement.classList.remove('lp-dark');
     $('#viewPage').classList.toggle('is-rewards', slug === 'iilumo-rewards'); // its own St Kilda sunset look
     $('#viewPage').classList.remove('is-brands');
     if (slug === 'iilumo-rewards') return renderRewards();
@@ -2069,7 +2112,7 @@
 
   // #/brands: every brand A to Z, with a search box and letter jumps
   const renderBrands = slug => {
-    const vp = $('#viewPage'); vp.classList.remove('is-rewards', 'is-lp'); vp.classList.add('is-brands');
+    const vp = $('#viewPage'); vp.classList.remove('is-rewards', 'is-lp'); vp.classList.add('is-brands'); document.documentElement.classList.remove('lp-dark');
     if (!CAT) {
       $('#pgBody').innerHTML = '<div class="empty bx__wait">Loading the brands&hellip;</div>';
       loadCatalog().then(() => { if (location.hash.startsWith('#/brands')) renderBrands(slug); });
@@ -2595,6 +2638,7 @@
   };
 
   const showView = name => {
+    if (name !== 'page') document.documentElement.classList.remove('lp-dark');
     if (current === 'product' && name !== 'product') leaveProductPage();
     if (name !== 'page' && name !== 'product') document.title = name === 'parts' && (PAGE_T === 'collection' || PAGE_T === 'search') ? PAGE_TITLE : name === 'parts' ? 'All parts | iilumolab' : HOME_TITLE;
     Object.entries(views).forEach(([k, el]) => { el.hidden = k !== name; });
