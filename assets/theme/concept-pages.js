@@ -238,11 +238,11 @@ window.PAGES = {
   "facts": [
    [
     "From $1,050",
-    "2 door vehicles"
+    "2 door, kit and fitting"
    ],
    [
     "From $1,250",
-    "4 door vehicles"
+    "4 door, kit and fitting"
    ],
    [
     "1 day",
@@ -1706,12 +1706,12 @@ window.SERVICE_LP = {
  "ambient-lighting": {
   "name": "Ambient lighting", "kick": "Bring on the vibes",
   "line": "A soft, custom glow through your cabin, hidden behind the trim.",
-  "from": "From $1,050",
+  "from": "From $1,050, kit and fitting included",
   "intro": ["Light your cabin like the factory should have.", "Ambient lighting creates a soothing atmosphere that lifts your interior with a soft, customised glow. Every install is tailored to your car and designed to blend in, for the perfect OEM+ look."],
   "points": [["Hidden behind the trim", "No loose wires, nothing on show."], ["App controlled", "Colours, brightness and show modes from your phone."], ["Optional touch sensor", "Hidden behind a panel, switch on or change modes with a touch."], ["Done in a day", "Most installs only take a single day."]],
-  "pick": {"h": "Pick your kit", "p": "Two kits, both installed and hidden behind your trim.", "items": [
-   {"t": "AMBIENCE+", "s": "Flowing RGB with animated show modes", "price": "From $1,050", "list": ["Start-up animation (can be turned off)", "Dimmable", "Animated show modes", "Optional haptic touch sensor"]},
-   {"t": "AMBIENCE ZONE", "s": "Up to 3 colours at once", "price": "From $1,050", "list": ["Multi-zone kit, up to 3 colours at once", "Each zone on, off and dimmable on its own", "Optional haptic touch sensor"]}
+  "pick": {"h": "Pick your kit", "p": "Both prices include the kit and fitting, hidden behind your trim.", "items": [
+   {"t": "AMBIENCE+", "s": "Flowing RGB with animated show modes", "price": "From $1,050, kit and fitting", "list": ["Start-up animation (can be turned off)", "Dimmable", "Animated show modes", "Optional haptic touch sensor"]},
+   {"t": "AMBIENCE ZONE", "s": "Up to 3 colours at once", "price": "From $1,050, kit and fitting", "list": ["Multi-zone kit, up to 3 colours at once", "Each zone on, off and dimmable on its own", "Optional haptic touch sensor"]}
   ], "note": "Pricing can vary by car, if extra custom wiring is needed, or if the interior limits what can be fitted."},
   "incl": {"h": "What's included", "list": ["Dashboard ambient strips", "Door ambient strips", "Door handle lights", "Door cup holder lights", "Footwell lights"], "extra": ["Air vents", "Centre console", "Centre cubby", "Centre cup holder"]},
   "time": "Most installs take a single day",
@@ -1723,7 +1723,7 @@ window.SERVICE_LP = {
    {"v": "reel-ambient-gtr.mp4", "poster": "reel-ambient-gtr.jpg", "cap": "Nissan GT-R, Ambience+ and stars", "ig": "DQBq7fHgF_x"}
   ],
   "faq": [
-   ["How much does it cost?", "2 door cars start from $1,050 and 4 door cars from $1,250. The final price depends on your car and any extras."],
+   ["How much does it cost?", "2 door cars start from $1,050 and 4 door cars from $1,250, supply and fit: the kit and the install are both included. The final price depends on your car and any extras."],
    ["How long does it take?", "Most installs take a single day, so there is less time without your car. It depends on the car and any extras."],
    ["Can I add more lights later?", "Yes. Air vents, the centre console, cubby and cup holder can be added for an extra cost, priced on the location and the work involved."],
    ["Is it road legal?", "Rules on lighting colours vary by state. Tell us how you use the car and we will recommend options that suit a road car before we start."]
