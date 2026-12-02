@@ -1712,8 +1712,8 @@ window.SERVICE_LP = {
   "pick": {"h": "Pick your kit", "p": "Both prices include the kit and fitting, hidden behind your trim.", "items": [
    {"t": "AMBIENCE+", "s": "Flowing RGB with animated show modes", "price": "From $1,050, kit and fitting", "list": ["Start-up animation (can be turned off)", "Dimmable", "Animated show modes", "Optional haptic touch sensor"]},
    {"t": "AMBIENCE ZONE", "s": "Up to 3 colours at once", "price": "From $1,050, kit and fitting", "list": ["Multi-zone kit, up to 3 colours at once", "Each zone on, off and dimmable on its own", "Optional haptic touch sensor"]}
-  ], "note": "Pricing can vary by car, if extra custom wiring is needed, or if the interior limits what can be fitted."},
-  "incl": {"h": "What's included", "list": ["Dashboard ambient strips", "Door ambient strips", "Door handle lights", "Door cup holder lights", "Footwell lights"], "extra": ["Air vents", "Centre console", "Centre cubby", "Centre cup holder"]},
+  ], "note": "Centre console lighting is an add-on. Pricing can vary by car, if extra custom wiring is needed, or if the interior limits what can be fitted."},
+  "incl": {"h": "Included in the price", "extra_h": "Add-ons, extra cost", "extra_note": "Priced on your car. What fits can vary by car.", "list": ["Dashboard ambient strips", "Door ambient strips", "Door handle lights", "Door cup holder lights", "Footwell lights"], "extra": ["Centre console", "Centre cubby", "Centre cup holder", "Air vents"]},
   "time": "Most installs take a single day",
   "shop": {"h": "The kits we fit", "match": "ambien.*kit"},
   "reels": [
@@ -1725,7 +1725,8 @@ window.SERVICE_LP = {
   "faq": [
    ["How much does it cost?", "2 door cars start from $1,050 and 4 door cars from $1,250, supply and fit: the kit and the install are both included. The final price depends on your car and any extras."],
    ["How long does it take?", "Most installs take a single day, so there is less time without your car. It depends on the car and any extras."],
-   ["Can I add more lights later?", "Yes. Air vents, the centre console, cubby and cup holder can be added for an extra cost, priced on the location and the work involved."],
+   ["Is the centre console included?", "No. The centre console is an add-on at an extra cost, along with the centre cubby, centre cup holder and air vents. Everything under Included in the price comes with the package, as far as your car allows."],
+   ["Can I add more lights later?", "Yes. Add-ons can be fitted later for an extra cost, priced on the location and the work involved."],
    ["Is it road legal?", "Rules on lighting colours vary by state. Tell us how you use the car and we will recommend options that suit a road car before we start."]
   ]
  },

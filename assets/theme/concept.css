@@ -2156,3 +2156,8 @@ html{-webkit-tap-highlight-color:transparent}
 /* while a dark landing page is open the whole window is dark (no light edge or light scrollbar) */
 html.lp-dark{background:#0e0e10;color-scheme:dark}
 html.lp-dark body{background:#0e0e10}
+/* add-ons read as extras: a plus, not the included tick */
+.lp-tags span{display:inline-flex;align-items:center;gap:8px}
+.lp-tags span::before{content:"+";font:600 15px/1 var(--body);color:var(--amber)}
+.lp-sub{margin-top:36px;font-size:14px}
+.lp-tags + .lp-note{margin-top:12px}

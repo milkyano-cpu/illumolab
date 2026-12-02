@@ -1901,7 +1901,7 @@
       ${lp.incl ? `<section class="lp-sec reveal">
         <header class="lp-head lp-head--c"><h2 class="lp-h">${lp.incl.h}</h2></header>
         <div class="lp-incl">${li(lp.incl.list)}</div>
-        ${lp.incl.extra ? `<p class="lp-sub">Extras, priced on the work</p><div class="lp-tags">${lp.incl.extra.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
+        ${lp.incl.extra ? `<p class="lp-sub">${lp.incl.extra_h || 'Add-ons, extra cost'}</p><div class="lp-tags">${lp.incl.extra.map(x => `<span>${x}</span>`).join('')}</div>${lp.incl.extra_note ? `<p class="lp-note">${lp.incl.extra_note}</p>` : ''}` : ''}
       </section>` : ''}
       <section class="lp-sec reveal">
         <header class="lp-head lp-head--c"><h2 class="lp-h">How it works</h2></header>
