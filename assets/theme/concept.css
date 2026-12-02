@@ -2161,3 +2161,10 @@ html.lp-dark body{background:#0e0e10}
 .lp-tags span::before{content:"+";font:600 15px/1 var(--body);color:var(--amber)}
 .lp-sub{margin-top:36px;font-size:14px}
 .lp-tags + .lp-note{margin-top:12px}
+/* reels row: same tile size whether there are 3 or 4, a short row sits centred */
+@media (min-width:721px){
+  .lp-reels__row{display:flex;justify-content:center}
+  .lp-reel{flex:0 1 calc((100% - 36px) / 4)}
+}
+/* option cards: ticks stay together; the spare height sits above the button, not between the lines */
+.lp-opt .lp-list{align-content:start}

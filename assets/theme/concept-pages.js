@@ -1720,7 +1720,7 @@ window.SERVICE_LP = {
    {"v": "reel-ambient-cayenne.mp4", "poster": "reel-ambient-cayenne.jpg", "cap": "Porsche Cayenne, Ambience+", "ig": "DcP1N6czWEV"},
    {"v": "reel-ambient-palisade.mp4", "poster": "reel-ambient-palisade.jpg", "cap": "Hyundai Palisade, Ambience+", "ig": "DPgKvGsk7TY"},
    {"v": "reel-ambient-rs3.mp4", "poster": "reel-ambient-rs3.jpg", "cap": "Audi RS3, three zones", "ig": "DOVi7Vck2GX"},
-   {"v": "reel-ambient-gtr.mp4", "poster": "reel-ambient-gtr.jpg", "cap": "Nissan GT-R, Ambience+ and stars", "ig": "DQBq7fHgF_x"}
+   {"v": "reel-ambient-cabin.mp4", "poster": "reel-ambient-cabin.jpg", "cap": "Whole cabin on one controller", "ig": "DcneiiMDE9j"}
   ],
   "faq": [
    ["How much does it cost?", "2 door cars start from $1,050 and 4 door cars from $1,250, supply and fit: the kit and the install are both included. The final price depends on your car and any extras."],
@@ -1742,6 +1742,12 @@ window.SERVICE_LP = {
   ], "note": "More stars means more work and time, so the final price follows your roof and star count."},
   "incl": {"h": "Make it yours", "list": ["Dual colour projectors, 2 colours running at once", "Shooting stars"]},
   "time": "3 to 7 business days, by star count",
+  "reels_h": "Look up",
+  "reels": [
+   {"v": "reel-starlight-gwagon.mp4", "poster": "reel-starlight-gwagon.jpg", "cap": "Mercedes G-Wagon, 2,000 stars", "ig": "C9trysCPOfR"},
+   {"v": "reel-starlight-process.mp4", "poster": "reel-starlight-process.jpg", "cap": "How we build a starlight roof", "ig": "C-pN0DMP4Qa"},
+   {"v": "reel-ambient-gtr.mp4", "poster": "reel-ambient-gtr.jpg", "cap": "Nissan GT-R, 750 stars", "ig": "DQBq7fHgF_x"}
+  ],
   "faq": [
    ["How much does a starlight roof cost?", "Smaller roofs (450 to 650 stars) are $1,799 to $2,299. Larger roofs (650 to 1,200+ stars) are $2,299 to $3,000+."],
    ["How long does it take?", "Most installs take 3 to 7 business days. The more stars, the more work and time it needs."],
@@ -1761,6 +1767,13 @@ window.SERVICE_LP = {
   ], "note": "There are a lot of variables with body parts, so every job gets its own quote."},
   "time": "Quoted per car and kit",
   "shop": {"h": "Kits we fit", "cat": "Body kits"},
+  "reels_h": "Fitted at the lab",
+  "reels": [
+   {"v": "reel-body-x5m.mp4", "poster": "reel-body-x5m.jpg", "cap": "BMW X5 M, Maxton Design kit", "ig": "Df89WCUMIup"},
+   {"v": "reel-body-wrx.mp4", "poster": "reel-body-wrx.jpg", "cap": "Subaru WRX, Flow Designs kit", "ig": "DeQfljqEV4V"},
+   {"v": "reel-body-supra.mp4", "poster": "reel-body-supra.jpg", "cap": "Toyota Supra, ADRO carbon kit", "ig": "DGCq403sc_b"},
+   {"v": "reel-body-m3t.mp4", "poster": "reel-body-m3t.jpg", "cap": "BMW M3 Touring, new body kit", "ig": "Da2drFBSVye"}
+  ],
   "faq": [
    ["How much does it cost to fit?", "There are a lot of variables with body parts, so get in touch for a tailored quote."],
    ["Can I supply my own body parts?", "Yes, you are welcome to supply your own. Get in touch for a quote. We can't cover the warranty on parts you supply."],
@@ -1779,6 +1792,13 @@ window.SERVICE_LP = {
   ]},
   "time": "We give you a time when you book",
   "shop": {"h": "Suspension we fit", "cat": "Suspension"},
+  "reels_h": "Sitting right",
+  "reels": [
+   {"v": "reel-susp-gtr.mp4", "poster": "reel-susp-gtr.jpg", "cap": "Nissan GT-R on air", "ig": "DgG8NwtHibO"},
+   {"v": "reel-susp-stinger.mp4", "poster": "reel-susp-stinger.jpg", "cap": "Kia Stinger, 7mm guard gap", "ig": "DdIgSeCEXnQ"},
+   {"v": "reel-susp-x5m.mp4", "poster": "reel-susp-x5m.jpg", "cap": "BMW X5 M, H&R springs", "ig": "DcfTwH2mSvY"},
+   {"v": "reel-susp-m340i.mp4", "poster": "reel-susp-m340i.jpg", "cap": "BMW M340i, H&R springs", "ig": "DX85KkZzu5j"}
+  ],
   "faq": [
    ["How much does it cost?", "It depends on your car and the parts, so get in touch with your make and model for a quote."],
    ["How long does it take?", "Every car is different. We will give you a time when you book."],
@@ -1797,6 +1817,13 @@ window.SERVICE_LP = {
   ], "note": "For everything else, get in touch for a quote."},
   "time": "About an hour for most cat-backs",
   "shop": {"h": "Exhausts we fit", "cat": "Exhaust"},
+  "reels_h": "Turn it up",
+  "reels": [
+   {"v": "reel-exh-m3t.mp4", "poster": "reel-exh-m3t.jpg", "cap": "BMW M3 Touring, Ventarii midpipe", "ig": "DftMPRoCJ9-"},
+   {"v": "reel-exh-varex.mp4", "poster": "reel-exh-varex.jpg", "cap": "X-Force Varex cat-back", "ig": "DdAzUYrjqOc"},
+   {"v": "reel-exh-tips.mp4", "poster": "reel-exh-tips.jpg", "cap": "Quad tips, set level", "ig": "DcYQ5CFjHMY"},
+   {"v": "reel-exh-cerato.mp4", "poster": "reel-exh-cerato.jpg", "cap": "Kia Cerato GT, X-Force Varex", "ig": "DZE74Nkz-kV"}
+  ],
   "faq": [
    ["How much does an exhaust install cost?", "Cat-back installs start from $200. With wiring to a control box (e.g. X-Force VAREX) they start from $450. Anything else, get in touch for a quote."],
    ["Can I supply my own exhaust?", "Yes, you are welcome to supply your own system. Get in touch for a quote."],
@@ -1817,6 +1844,13 @@ window.SERVICE_LP = {
   "incl": {"h": "Add-ons", "list": ["LTE module: get alerts and view your cameras from anywhere (needs a data SIM)", "Backup battery: longer parking mode without draining your car's battery"]},
   "time": "Most installs take 1.5 to 2 hours",
   "shop": {"h": "Cameras and add-ons", "brand": "BLACKVUE", "anycar": true},
+  "reels_h": "Clean installs",
+  "reels": [
+   {"v": "reel-dash-tiguan.mp4", "poster": "reel-dash-tiguan.jpg", "cap": "VW Tiguan, BlackVue ELITE 10", "ig": "DgBy65tS2z6"},
+   {"v": "reel-dash-ddpai.mp4", "poster": "reel-dash-ddpai.jpg", "cap": "DDPAI Z90, 4K front and rear", "ig": "DdsjZ0KiBZR"},
+   {"v": "reel-dash-lexus.mp4", "poster": "reel-dash-lexus.jpg", "cap": "Lexus RX 350h, front and rear", "ig": "DdX9A7sDslS"},
+   {"v": "reel-dash-4k.mp4", "poster": "reel-dash-4k.jpg", "cap": "4K front and rear, hardwired", "ig": "DcqVz7DHBgx"}
+  ],
   "faq": [
    ["Is it hardwired?", "Yes. All our dash cam installs are hardwired into your fusebox, not powered from the cigarette lighter."],
    ["Can I bring my own dash cam?", "Yes. We welcome other brands. We can't cover the warranty on parts you supply."],
