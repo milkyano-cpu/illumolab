@@ -2236,6 +2236,60 @@
     fan.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') fan.classList.remove('is-open'); });
     paint();
   }
+  // Rewards page content (how to join, ways to earn, what points become, the community line-up, FAQ).
+  // Rates and card amounts are not set yet, so nothing here quotes a number.
+  const RW_ICON = {
+    install: '<path d="M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16v4h4l5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    parts: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m4 8.5 8 4.5 8-4.5M12 13v7"/>',
+    review: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>',
+    tag: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2h.01"/>',
+    mate: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M17 8v6M14 11h6"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9v11"/><path d="M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zm0 0c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z"/>',
+    credit: '<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M7 14.5h3"/>',
+    fit: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4.5v5M12 14.5v5M4.5 12h5M14.5 12h5"/>',
+    up: '<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/><path d="M5 19.5h14"/>',
+    drop: '<path d="M6 8.5h12l-1 11H7z"/><path d="M9 8.5a3 3 0 0 1 6 0"/>'
+  };
+  const rwIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${RW_ICON[k]}</svg>`;
+  const RW_STEPS = [
+    ['Join the early list', 'Leave your email. You are first in when iilumo Rewards opens.'],
+    ['Shop and book', 'Parts orders and installs at the lab earn you points.'],
+    ['Move up the cards', 'The more you build with us, the higher your card, from Premier to Black.']
+  ];
+  const RW_EARN = [
+    ['install', 'Book an install', 'Every job at the lab earns points.'],
+    ['parts', 'Shop parts', 'Online orders count too.'],
+    ['review', 'Leave a review', 'Tell us how your build turned out.'],
+    ['tag', 'Tag @iilumolab', 'Post your car and tag us.'],
+    ['mate', 'Bring a mate', 'Earn when a friend books in.'],
+    ['gift', 'Your birthday', 'Something extra on your day.']
+  ];
+  const RW_SPEND = [
+    ['credit', 'Credit off parts', 'Use points as money off your next order.'],
+    ['fit', 'Money off installs', 'Put them toward fitting at the lab.'],
+    ['up', 'Upgrades', 'Swap points for add-ons on your next build.'],
+    ['drop', 'Member drops', 'First go at merch and limited parts.']
+  ];
+  // real cars from our Instagram reels, lined up by car culture
+  const RW_CARS = [
+    ['JDM', 'Nissan GT-R', 'rw-car-gtr.jpg', 'center 60%'],
+    ['Euro', 'BMW M3 Touring', 'reel-body-m3t.jpg', 'center 62%'],
+    ['Korean', 'Kia Cerato GT', 'rw-car-cerato.jpg', 'center 62%'],
+    ['JDM', 'Toyota Supra', 'rw-car-supra.jpg', 'center 45%'],
+    ['Euro', 'BMW X5 M', 'reel-body-x5m.jpg', 'center 55%'],
+    ['Korean', 'Kia Stinger', 'rw-car-stinger.jpg', 'center 40%']
+  ];
+  const RW_FAQ = [
+    ['What is iilumo Rewards?', 'Our members program. You earn on parts and installs, move up through five cards, and get more back at each one.'],
+    ['When does it open?', 'Soon. Join the early list and we will email you the day it opens.'],
+    ['How do I join?', 'Leave your email on the early list. When it opens, you get a link to set up your account.'],
+    ['How do I earn points?', 'Parts orders and installs at the lab earn points, plus reviews, referrals and more. The exact rates are announced at launch.'],
+    ['How do I move up a card?', 'Your card follows what you spend with us over time. The amount for each card is announced at launch.'],
+    ['What can I spend points on?', 'Money off parts and installs, upgrades and member drops. The full list comes at launch.'],
+    ['Can my car club get its own card?', 'Yes. Clubs we back get a club-edition card with their own stamp. Get in touch and tell us about your club.']
+  ];
+  const rwTiles = (list, cls) => list.map(([k, t, d]) => `<article class="${cls}"><span class="rw-ico">${rwIcon(k)}</span><h3>${t}</h3><p>${d}</p></article>`).join('');
+
   const renderRewards = () => {
     $('#pgBody').innerHTML = `
       <header class="rw-hero">
@@ -2252,19 +2306,34 @@
         </div>
       </header>
       <section class="rw-sec">
+        <div class="rw-sec__head"><p class="eyebrow eyebrow--dark">How to join</p><h2 class="h2">Three steps in.</h2></div>
+        <ol class="rw-steps">${RW_STEPS.map(([t, d], i) => `<li class="rw-step"><span class="rw-step__n">0${i + 1}</span><h3>${t}</h3><p>${d}</p>${i ? '' : '<button type="button" class="btn btn--amber" data-club>Get early access <i>&rarr;</i></button>'}</li>`).join('')}</ol>
+      </section>
+      <section class="rw-sec">
         <div class="rw-sec__head"><p class="eyebrow eyebrow--dark">The cards</p><h2 class="h2">Start at Premier. Finish at Black.</h2></div>
         <div class="rw-tiers">${TIERS.map((t, i) => `<article class="rw-tier"><button type="button" class="rw-tier__card" data-tier="${t.k}" aria-label="Show the ${t.n} card">${rcard(t, i)}</button>
           <span class="rw-tier__no">Tier 0${i + 1}</span><h3>${t.n}</h3><p>${t.line}</p></article>`).join('')}</div>
       </section>
-      <section class="rw-teases">
-        <article class="rw-tease">
+      <section class="rw-sec">
+        <div class="rw-sec__head"><p class="eyebrow eyebrow--dark">More ways to earn <span class="soon">Rates at launch</span></p><h2 class="h2">Not just orders.</h2></div>
+        <div class="rw-ways">${rwTiles(RW_EARN, 'rw-way')}</div>
+      </section>
+      <section class="rw-sec">
+        <div class="rw-sec__head"><p class="eyebrow eyebrow--dark">Convert your points</p><h2 class="h2">Spend them on your car.</h2></div>
+        <div class="rw-ways rw-ways--4">${rwTiles(RW_SPEND, 'rw-way')}</div>
+      </section>
+      <section class="rw-sec rw-comm">
+        <div class="rw-sec__head"><p class="eyebrow eyebrow--dark">Made for the community</p><h2 class="h2">Every car culture has a seat.</h2>
+          <p class="rw-sec__lead">JDM, Euro, Korean, whatever you drive. These are real cars from the lab.</p></div>
+        <div class="rw-cars">${RW_CARS.map(([k, n, f, pos]) => `<figure class="rw-car"><img src="${lpImg(src(f, 0), 560)}" alt="${n}" loading="lazy" style="object-position:${pos}"><figcaption><span>${k}</span><b>${n}</b></figcaption></figure>`).join('')}</div>
+        <article class="rw-tease rw-club">
           <div class="rw-tease__art">${rcard(TIERS[1], 1, ' aria-hidden="true"').replace('<i class="rc__sheen"></i>', '<i class="rc__sheen"></i><span class="rc__stamp">Your<br>club</span>')}</div>
           <div><p class="eyebrow eyebrow--dark">Club editions</p><h3>Your car club gets its own card.</h3><p>Clubs we back get a club-edition card: your tier, your club's stamp, and perks just for your crew.</p></div>
         </article>
-        <article class="rw-tease rw-tease--soon">
-          <div class="rw-tease__lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
-          <div><p class="eyebrow eyebrow--dark">How it works <span class="soon">Coming soon</span></p><h3>How you earn and move up is nearly ready.</h3><p>Credit back, install perks and member drops, with more at every card. The full details land when iilumo Rewards opens. Early list members hear first.</p></div>
-        </article>
+      </section>
+      <section class="rw-sec">
+        <div class="rw-sec__head"><p class="eyebrow eyebrow--dark">FAQ</p><h2 class="h2">Good questions.</h2></div>
+        <div class="rw-faq">${RW_FAQ.map(([q, a]) => `<details><summary>${q}<i aria-hidden="true"></i></summary><p>${a}</p></details>`).join('')}</div>
       </section>
       <section class="pg__cta">
         <div><h2>Be first in.</h2><p>Leave your email and we'll tell you the moment iilumo Rewards opens.</p></div>
