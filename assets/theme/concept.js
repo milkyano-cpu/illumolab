@@ -2087,12 +2087,17 @@
     $('#top').append(bm);
     const fill = () => {
       const all = brandList(); if (!all.length) { bm.innerHTML = '<div class="wrap bm__in"><p class="bm__k">Loading the brands&hellip;</p></div>'; return; }
-      const feat = all.filter(b => LOGOS[b.s]).sort((a, b) => b.parts.length - a.parts.length).slice(0, 8);
-      const cols = BRAND_COLS.map(([t, cats]) => [t, all.filter(b => cats.includes(b.main)).sort((a, b) => b.parts.length - a.parts.length).slice(0, 7)]).filter(([, l]) => l.length);
+      // one kind of part at a time: the kinds on the left, that kind's brands as logo cards on the right
+      const byParts = (a, b) => b.parts.length - a.parts.length;
+      const groups = [['Featured', all.filter(b => LOGOS[b.s]).sort(byParts).slice(0, 8)],
+        ...BRAND_COLS.map(([t, cats]) => [t, all.filter(b => cats.includes(b.main)).sort(byParts)])].filter(([, l]) => l.length);
+      const cardOf = b => `<a class="bm__card" href="#/brands/${b.s}"><span class="bm__logo">${brandMark(b)}</span><span class="bm__name">${esc(b.n)}</span><span class="bm__n">${b.parts.length} ${b.parts.length === 1 ? 'part' : 'parts'}</span></a>`;
       bm.innerHTML = `<div class="wrap bm__in">
-        ${feat.length ? `<p class="bm__k">Featured brands</p><div class="bm__feat">${feat.map(b => `<a class="bm__tile" href="#/brands/${b.s}" aria-label="${esc(b.n)}">${brandMark(b)}</a>`).join('')}</div>` : ''}
-        <div class="bm__cols">${cols.map(([t, l]) => `<div class="bm__col"><p class="bm__k">${t}</p>${l.map(b => `<a href="#/brands/${b.s}">${esc(b.n)}</a>`).join('')}</div>`).join('')}</div>
-        <a class="bm__all" href="#/brands">See all ${all.length} brands <i>&rarr;</i></a></div>`;
+        <div class="bm__side">${groups.map(([t, l], i) => `<button class="bm__cat${i ? '' : ' is-on'}" type="button" data-bm="${i}"><span>${t}</span><b>${l.length}</b></button>`).join('')}
+          <a class="bm__all" href="#/brands">All ${all.length} brands <i>&rarr;</i></a></div>
+        <div class="bm__stage">${groups.map(([, l], i) => `<div class="bm__panel${i ? '' : ' is-on'}" data-bm="${i}"><div class="bm__grid">${l.slice(0, 8).map(cardOf).join('')}</div></div>`).join('')}</div></div>`;
+      const pick = i => bm.querySelectorAll('[data-bm]').forEach(el => el.classList.toggle('is-on', el.dataset.bm === i));
+      bm.querySelectorAll('.bm__cat').forEach(c => ['pointerenter', 'focus', 'click'].forEach(ev => c.addEventListener(ev, () => pick(c.dataset.bm))));
     };
     let t = 0;
     const set = on => {
@@ -2351,6 +2356,7 @@
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2600); };
 
   /* ---------- Brands cycler ---------- */
+  if ($('#brandStage')) { // the home page section can be removed in the theme editor
   const BRANDS = (() => { // set in the theme editor (Brands we fit), the design's list as a fallback
     const el = $('#brands');
     try { const n = JSON.parse(el.dataset.names), c = JSON.parse(el.dataset.cats); if (n.length) return n.map((x, i) => [x, c[i] || '']); } catch (e) {}
@@ -2379,6 +2385,7 @@
   };
   requestAnimationFrame(loop);
   if (reduce) setInterval(() => !paused && nextBrand(), 4000);
+  }
 
   /* ---------- Reveal, counters, parallax, hours ---------- */
   const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });

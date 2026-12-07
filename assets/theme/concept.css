@@ -1847,19 +1847,29 @@ html{-webkit-tap-highlight-color:transparent}
   box-shadow:0 40px 80px -40px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.05) inset;
   opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .2s,transform .32s var(--ease),visibility 0s .32s}
 .bm.is-open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.bm__in{padding-top:26px}
-.bm__k{font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin:0 0 14px}
-.bm__feat{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:28px}
-.bm__tile{display:grid;place-items:center;aspect-ratio:2.1;border-radius:14px;background:var(--bg);transition:background .25s,transform .35s var(--ease)}
-.bm__tile:hover{background:#ebebed;transform:translateY(-2px)}
-.bm__tile{--bl-h:30px}
-.bm__tile .bl--word{font-size:12px}
-.bm__cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:20px;padding-top:24px;border-top:1px solid var(--line)}
-.bm__col a{display:block;padding:5px 0;font-size:14px;color:var(--ink-2);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
-.bm__col a:hover{color:var(--ink)}
-.bm__all{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+/* one kind of part at a time: kinds on the left (the one open is in the iilumo gradient), its brands as logo cards on the right */
+.bm__in{padding-top:28px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;align-items:stretch}
+.bm__side{display:flex;flex-direction:column;padding-right:28px;border-right:1px solid rgb(0 0 0 / .08)}
+.bm__cat{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;background:none;border:0;cursor:pointer;font:500 17px/1.25 var(--display);color:#9a9ca1;text-align:left;transition:color .2s}
+.bm__cat b{font:500 12px/1 var(--body);color:#b4b6ba;transition:color .2s}
+.bm__cat:hover,.bm__cat:focus-visible{color:var(--ink)}
+.bm__cat.is-on span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bm__cat.is-on b{color:var(--ink)}
+.bm__all{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:20px;padding:10px 16px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;text-decoration:none}
 .bm__all i{font-style:normal;transition:transform .3s var(--ease)}
 .bm__all:hover i{transform:translateX(4px)}
+.bm__stage{display:grid}
+.bm__panel{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+.bm__panel.is-on{opacity:1;visibility:visible;transition-delay:0s}
+.bm__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;height:100%}
+.bm__card{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:18px;border:1px solid rgb(0 0 0 / .08);background:#fff;color:var(--ink);text-decoration:none;transition:border-color .2s,transform .3s var(--ease)}
+.bm__card:hover,.bm__card:focus-visible{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;transform:translateY(-2px)}
+.bm__logo{display:flex;align-items:center;flex:1;min-height:46px;margin-bottom:8px;--bl-h:30px}
+.bm__logo .bl{max-width:78%}
+.bm__logo .bl--word{font-size:12px;text-align:left}
+.bm__name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm__n{font-size:12px;color:var(--grey)}
+@media (prefers-reduced-motion:reduce){.bm__card,.bm__panel{transition:none}.bm__card:hover{transform:none}}
 @media (max-width:1100px){.bm{display:none}}
 
 /* the A to Z page */
