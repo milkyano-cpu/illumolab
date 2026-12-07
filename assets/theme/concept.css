@@ -267,13 +267,15 @@ body.menu-open .top{color:#fff;background:transparent;box-shadow:none}
 /* Brands */
 .brands{padding-top:var(--gap);text-align:center}
 .brands__title{font-size:clamp(36px,6vw,88px);color:var(--grey)}
-.brands__stage{margin:40px auto 0;max-width:900px;cursor:default}
+.brands__stage{display:block;margin:40px auto 0;max-width:900px;color:inherit;text-decoration:none;cursor:pointer}
 .brands__mask{overflow:hidden;height:clamp(64px,10vw,140px);display:grid;place-items:center}
 .brands__name{display:block;font-size:clamp(48px,9vw,130px);line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .6s var(--ease),opacity .6s}
 .brands__name.out{transform:translateY(-110%);opacity:0}
 .brands__name.in{transform:translateY(110%);opacity:0;transition:none}
-.brands__cat{margin:14px 0 26px;font:500 18px/1.2 var(--body);color:var(--ink-2)}
-.brands__bar{height:3px;background:var(--line);max-width:260px;margin:auto;overflow:hidden}
+.brands__cat{display:block;margin:14px 0 26px;font:500 18px/1.2 var(--body);color:var(--ink-2)}
+.brands__cat::after{content:"\2192";display:inline-block;margin-left:10px;transition:transform .3s var(--ease)}
+.brands__stage:hover .brands__cat::after{transform:translateX(4px)}
+.brands__bar{display:block;height:3px;background:var(--line);max-width:260px;margin:auto;overflow:hidden}
 .brands__bar i{display:block;height:100%;background:var(--ink);width:0}
 
 /* Club */
@@ -2178,3 +2180,9 @@ html.lp-dark body{background:#0e0e10}
 }
 /* option cards: ticks stay together; the spare height sits above the button, not between the lines */
 .lp-opt .lp-list{align-content:start}
+
+/* a reel opened from Cars we've done gets a thin ring so it's easy to spot */
+.lp-reel.is-pick .lp-reel__box{outline:2px solid #8f63b8;outline-offset:4px}
+/* Cars we've done: long names stay on one line on narrow phones */
+.brands__name{white-space:nowrap}
+@media (max-width:400px){.brands__name{font-size:min(40px,10.5vw)}}

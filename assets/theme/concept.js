@@ -1884,7 +1884,7 @@
       <div class="lp-points reveal">${lp.points.map(([t, d], i) => `<div class="lp-point"><span class="lp-point__n">${String(i + 1).padStart(2, '0')}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
       ${lp.reels && lp.reels.length ? `<section class="lp-sec lp-reels reveal">
         <header class="lp-head lp-head--c"><h2 class="lp-h">${lp.reels_h || 'See it in the dark'}</h2><p>Recent installs from the lab, straight from our Instagram.</p></header>
-        <div class="lp-reels__row">${lp.reels.map(r => `<figure class="lp-reel">
+        <div class="lp-reels__row">${lp.reels.map(r => `<figure class="lp-reel" data-ig="${r.ig || ''}">
           <div class="lp-reel__box"><video muted loop playsinline preload="none" poster="${r.poster ? lpImg(src(r.poster, 0), 700) : ''}" data-src="${/^https?:|^\/\//.test(r.v) ? r.v : src(r.v, 0)}"></video>
             <button type="button" class="lp-reel__snd" aria-label="Sound on" data-reel-snd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 10 4 4m0-4-4 4"/></svg></button></div>
           <figcaption>${r.cap}</figcaption>
@@ -2355,14 +2355,14 @@
   let tt;
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2600); };
 
-  /* ---------- Brands cycler ---------- */
+  /* ---------- Cars we've done: one car at a time, tapping opens its service page at the reel ---------- */
   if ($('#brandStage')) { // the home page section can be removed in the theme editor
-  const BRANDS = (() => { // set in the theme editor (Brands we fit), the design's list as a fallback
+  const BRANDS = (() => { // set in the theme editor (Cars we've done), a short real list as a fallback
     const el = $('#brands');
-    try { const n = JSON.parse(el.dataset.names), c = JSON.parse(el.dataset.cats); if (n.length) return n.map((x, i) => [x, c[i] || '']); } catch (e) {}
-    return [['ADRO', 'Carbon aero & body kits'], ['Maxton Design', 'Splitters & diffusers'], ['Invidia', 'Cat back exhausts'], ['H&R', 'Lowering springs'], ['KW', 'Coilovers & spring kits'], ['Eventuri', 'Carbon intakes'], ['DIXCEL', 'Brake pads & rotors'], ['XForce', 'Valved exhausts'], ['Fi Exhaust', 'Valvetronic systems'], ['iilumo', 'LED & ambient lighting']];
+    try { const n = JSON.parse(el.dataset.names), c = JSON.parse(el.dataset.cats), l = JSON.parse(el.dataset.links || '[]'); if (n.length) return n.map((x, i) => [x, c[i] || '', l[i] || '']); } catch (e) {}
+    return [['Kia Stinger', 'Suspension, 7mm guard gap', '#/pages/suspension?reel=DdIgSeCEXnQ'], ['Mercedes G-Wagon', 'Starlight roof, 2,000 stars', '#/pages/starlight-roofing?reel=C9trysCPOfR'], ['Porsche Cayenne', 'Ambient lighting, Ambience+', '#/pages/ambient-lighting?reel=DcP1N6czWEV'], ['BMW X5 M', 'Maxton Design body kit', '#/pages/body-parts-installs?reel=Df89WCUMIup']];
   })();
-  const bName = $('#brandName'), bCat = $('#brandCat'), bBar = $('#brandBar');
+  const bName = $('#brandName'), bCat = $('#brandCat'), bBar = $('#brandBar'), stage = $('#brandStage');
   let bi = 0, bt = 0, paused = false, last = performance.now();
   const DUR = 2600;
   const nextBrand = () => {
@@ -2370,11 +2370,10 @@
     bName.classList.add('out');
     setTimeout(() => {
       bName.classList.remove('out'); bName.classList.add('in');
-      bName.textContent = BRANDS[bi][0]; bCat.textContent = BRANDS[bi][1];
+      bName.textContent = BRANDS[bi][0]; bCat.textContent = BRANDS[bi][1]; if (BRANDS[bi][2]) stage.setAttribute('href', BRANDS[bi][2]);
       void bName.offsetWidth; bName.classList.remove('in');
     }, 450);
   };
-  const stage = $('#brandStage');
   stage.addEventListener('mouseenter', () => paused = true);
   stage.addEventListener('mouseleave', () => paused = false);
   const loop = now => {
@@ -2686,7 +2685,11 @@
     if (PAGE_T !== 'index' && h === '#/') { location.href = ROOT; return; }
     if (h.startsWith('#/parts')) { const was = current; showView('parts'); if (was !== 'parts') scrollTo(0, 0); openParts(); }
     else if (h.startsWith('#/product/')) { showView('product'); scrollTo(0, 0); openProductPage(h.slice(10)); }
-    else if (h.startsWith('#/pages/')) { showView('page'); scrollTo(0, 0); renderPage(decodeURIComponent(h.slice(8))); }
+    else if (h.startsWith('#/pages/')) {
+      const [pg, qs] = h.slice(8).split('?'); showView('page'); scrollTo(0, 0); renderPage(decodeURIComponent(pg));
+      const reel = new URLSearchParams(qs || '').get('reel'), f = reel && $(`.lp-reel[data-ig="${CSS.escape(reel)}"]`);
+      if (f) { f.classList.add('is-pick'); setTimeout(() => glide(f), reduce ? 0 : 350); }
+    }
     else if (h === '#/brands' || h.startsWith('#/brands/')) { showView('page'); scrollTo(0, 0); renderBrands(decodeURIComponent(h.slice(9))); }
     else if (h === '#/' || h === '' || h === '#') { const was = current; showView('home'); if (was !== 'home') scrollTo(0, 0); }
   };
