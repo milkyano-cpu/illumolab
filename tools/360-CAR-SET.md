@@ -5,32 +5,32 @@ which is the approved standard (live as `360/m2/v10-*`, built 22-23 Nov 2026).
 
 **Only start once James confirms the client has paid.** It needs about 2,000-2,400 Higgsfield credits.
 
-## The set: 22 cars (1 done, 21 to go)
+## The set: 22 cars (all done, 10-11 Dec 2026)
 
 | Done | Car | Finder key |
 |---|---|---|
 | yes | BMW M2 (G87) | m2g87 |
-| | BMW M2 (F87) | m2f87 |
-| | BMW M3 (G80) | m3g80 |
-| | BMW M4 (G82) | m4g82 |
-| | Toyota GR86 (ZN8) | gr86 |
-| | Toyota 86 (ZN6) | zn6 |
-| | Toyota GR Supra (A90) | supra |
-| | Subaru BRZ (ZD8) | brz |
-| | Subaru WRX (VB) | wrxvb |
-| | Tesla Model 3 | model3 |
-| | Tesla Model Y | modely |
-| | Kia EV6 | ev6 |
-| | Kia Stinger | stinger |
-| | VW Golf R (Mk7/7.5) | golfr7 |
-| | VW Golf GTI (Mk8) | gti8 |
-| | Audi RS3 (8Y) | rs3 |
-| | Audi S3 (8Y) | s3 |
-| | Ford Focus RS (Mk3) | focusrs |
-| | Nissan GT-R (R35) | gtr |
-| | Nissan 370Z | z370 |
-| | Honda Civic Type R (FL5) | ctr |
-| | Mercedes-AMG A45 S | a45 |
+| yes | BMW M2 (F87) | m2f87 |
+| yes | BMW M3 (G80) | m3g80 |
+| yes | BMW M4 (G82) | m4g82 |
+| yes | Toyota GR86 (ZN8) | gr86 |
+| yes | Toyota 86 (ZN6) | zn6 |
+| yes | Toyota GR Supra (A90) | supra |
+| yes | Subaru BRZ (ZD8) | brz |
+| yes | Subaru WRX (VB) | wrxvb |
+| yes | Tesla Model 3 | model3 |
+| yes | Tesla Model Y | modely |
+| yes | Kia EV6 | ev6 |
+| yes | Kia Stinger | stinger |
+| yes | VW Golf R (Mk7/7.5) | golfr7 |
+| yes | VW Golf GTI (Mk8) | gti8 |
+| yes | Audi RS3 (8Y) | rs3 |
+| yes | Audi S3 (8Y) | s3 |
+| yes | Ford Focus RS (Mk3) | focusrs |
+| yes | Nissan GT-R (R35) | gtr |
+| yes | Nissan 370Z | z370 |
+| yes | Honda Civic Type R (FL5) | ctr |
+| yes | Mercedes-AMG A45 S | a45 |
 
 ## Rules (from James)
 
@@ -53,4 +53,46 @@ which is the approved standard (live as `360/m2/v10-*`, built 22-23 Nov 2026).
 7. **Site**: copy frames as `360/<key>/v1-tNN.jpg` (+ `-s`) to the design site and `cx-360-<key>-v1-*` to the theme, then
    `python3 tools/turntable_js.py <out>/meta.json <CONST>_TURN <key> <KEYVIEW> v1 main.js ../iilumolab-theme/assets/concept.js`
    and point that car's VIEWS entry at the new const. Bump the version name on every re-render (cache).
+7b. **Centre**: `python3 tools/turntable_centre.py <key>` measures where the car BODY sits in each frame (not its floor shadow) and
+   writes it as `"c"` in the car's concept.js entry, so the viewer keeps the car dead centre at every angle (James, 11 Dec:
+   "car is also not in the centre"). Run it again after every turntable_gen.py (which drops the `"c"`).
+   Video check: also look for a jump cut (one frame-to-frame change far bigger than the rest); render 2 videos and keep the clean one.
 8. Push the theme (draft #168316534946 only), redeploy the design site, check in the browser: centred stops, no wobble.
+
+## Clean-up after the frames (floor line + badges, done for all 22 on 10-11 Dec 2026)
+
+James: no black turntable line under the car, and no warped badges or logos in any frame.
+
+1. **Floor line**: `python3 tools/clean_floor_line2.py --out <dir> <frames...>` finds the thin dark line on the floor
+   right under the car and paints it out. Check white cars and low sills after (it must not touch the car).
+2. **Badges** (`tools/badge_fix.py`, GPT Image 2.6 high, about 1.25 credits a crop):
+   - `crops` cuts each badge area (straight views) or the whole car (angled views), 3x size.
+   - Upload the crops as public `cx-bf-*.jpg` theme assets, import into Higgsfield, edit with the prompt
+     "redraw only the badges as crisp correct official versions, same size/position/angle, add nothing, change nothing else".
+   - `paste <crops> <results> [skip,list]` lines the result up with the frame and blends back ONLY the badge pixels.
+     It drops: changes on plain paint (invented logos), big redrawn areas (wheels, lamps), anything touching the crop edge,
+     and anything the model's picture didn't cover. `BF_LOOSE=stinger` for the Stinger's flat script badge.
+   - Make before/after contact sheets and look at every one. Revert anything invented (logo on a side or fuel cap,
+     roundel instead of an M badge, wheel glitches) from the backup, then redo hard ones on a tighter crop.
+   - Delete the temporary `cx-bf-*` assets from the theme afterwards.
+   - **Always give the cleaned frames a NEW version name** (e.g. v2, M2 v11) and change the `v` in concept.js. Browsers keep
+     frame pictures for a year, so the same file name keeps showing the old frames (James saw the old line and badge, 11 Dec).
+   - Upload in parallel: `ls /tmp/pushchunk_* | xargs -P 5 -n 1 pushone.sh` (5 batches at once, about 10 min for 2,112 files).
+3. Cost for all 22 cars: about 905 image edits, about 1,130 credits (about 51 a car).
+
+
+## Do NOT re-stage with cut-outs (11 Dec 2026)
+
+Tried cutting cars out with rembg and redrawing shadow + halo (tools/restage.py): it damaged bodywork (white bonnet/windscreen
+bits cut away) and James rejected it: "pretty messed up... m3 and m2 are perfect example please use that method". Stick to the steps above.
+
+## Camera must not bob up and down (11 Dec 2026, M3 v6)
+
+James: "lock the camera... it doesn't go up and down... same as the M2". The bobbing comes from the reference pictures:
+if the front, side and rear references were shot from different heights, Seedance moves the camera between them.
+- Make the start image first, then make the front, side and rear references FROM the start image with GPT Image
+  ("the camera has only moved around the car on a level circle: exactly the same camera height, distance and lens").
+- Put the right details into the references (grille mesh, badges reading the right model, the iilumo plate):
+  then the video needs no badge patching.
+- Prompt: the M2 orbit wording plus "the camera height and its slight downward angle never change".
+  Do NOT say "turntable" or "car turns in place": that gave a grey studio with a disc on the floor.

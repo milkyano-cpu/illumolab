@@ -20,7 +20,7 @@ OURS = {
     'zn6': ('toyota-86-zn6', '86', '86 (ZN6)', 2012, 2021, None, 'Toyota'),
     'supra': ('toyota-a90-a91-supra', 'SUPRA', 'GR Supra (A90)', 2019, 2026, 'p-adro-supra.jpg', 'Toyota'),
     'brz': ('subaru-brz-zc8', 'BRZ', 'BRZ (ZD8)', 2022, 2026, None, 'Subaru'),
-    'wrxvb': ('subaru-wrx-sti-vb', 'IMPREZA WRX / STI', 'WRX (VB)', 2022, 2026, None, 'Subaru'),
+    'wrxvb': ('subaru-wrx-sti-vb', 'IMPREZA WRX / STI', 'Impreza WRX / STI (VB)', 2022, 2026, None, 'Subaru'),
     'model3': ('tesla-model-3', 'MODEL 3', 'Model 3 (2019–2023)', 2019, 2023, 'p-tesla3.jpg', 'Tesla'),
     'modely': ('tesla-model-y', 'MODEL Y', 'Model Y (2020–2024)', 2020, 2024, 'p-adro-tesla.jpg', 'Tesla'),
     'ev6': ('kia-ev6-cv', 'EV6', 'EV6 (CV)', 2022, 2026, 'p-adro-ev6.jpg', 'Kia'),
@@ -33,7 +33,7 @@ OURS = {
     'gtr': ('nissan-gtr-r35', 'GTR', 'GT-R (R35)', 2009, 2024, None, 'Nissan'),
     'z370': ('nissan-370z', '370Z', '370Z (Z34)', 2009, 2021, None, 'Nissan'),
     'ctr': ('honda-civic-fl5', 'CIVIC', 'Civic Type R (FL5)', 2023, 2026, None, 'Honda'),
-    'a45': ('mercedes-benz-a45-a45s-w177', 'A CLASS', 'A-Class (W177)', 2019, 2026, None, 'Mercedes-Benz'),
+    'a45': ('mercedes-benz-a45-a45s-w177', 'A CLASS', 'A Class (W177)', 2019, 2026, None, 'Mercedes-Benz'),
 }
 MAKES = {'ASTON MARTIN': 'Aston Martin', 'AUDI': 'Audi', 'BMW': 'BMW', 'CHEVROLET': 'Chevrolet', 'CUPRA': 'Cupra', 'FERRARI': 'Ferrari',
          'FORD': 'Ford', 'GENESIS': 'Genesis', 'HOLDEN': 'Holden', 'HONDA': 'Honda', 'HYUNDAI': 'Hyundai', 'JEEP': 'Jeep', 'KIA': 'Kia',

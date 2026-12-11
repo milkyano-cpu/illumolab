@@ -5,8 +5,8 @@
 
 This is what the daily job runs (.github/workflows/catalogue-refresh.yml). See tools/CATALOGUE-REFRESH.md.
 
-What it touches: only assets/cx-data-catalog.json on draft theme 168316534946, pushed with --nodelete.
-It refuses to push to a published theme. If any step fails, or the new catalogue looks wrong next to the one on the
+What it touches: only assets/cx-data-catalog.json on theme 168316534946 (the new design; live on the store since
+8 Dec 2026, James approved daily live refreshes on 9 Dec), pushed with --nodelete. It refuses to push to any other theme. If any step fails, or the new catalogue looks wrong next to the one on the
 theme (far fewer parts, fitment or stock missing, a car emptied, the M2 G87 DRL modules gone), nothing is pushed,
 the old file stays and the script ends with an error so the scheduler reports it.
 
@@ -20,7 +20,7 @@ range, a car was taken off the list): it skips the comparisons with the old file
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 
 STORE = 'iilumolab.myshopify.com'
-THEME = '168316534946'                    # the draft. Never the live theme: see theme_is_draft()
+THEME = '168316534946'                    # the new design (live since 8 Dec 2026). Never any other theme: see theme_is_draft()
 FILE = 'assets/cx-data-catalog.json'      # the only file this ever pushes
 HIDE = 'assets/cx-data-hidden-images.json'   # read only: photos the theme hides, so the build never picks one as a main photo
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,10 +50,9 @@ def theme_is_draft():
     except ValueError: raise Stop('Could not read the list of themes: ' + out[:300])
     mine = next((t for t in themes if str(t['id']) == THEME), None)
     if not mine: raise Stop(f'Theme {THEME} is not on {STORE} any more.')
-    if mine['role'] != 'unpublished':
-        raise Stop(f"Theme {THEME} ({mine['name']}) is now \"{mine['role']}\", not a draft. This job only ever pushes to the draft, "
-                   'so it stopped. Once the new design is the live theme, the job has to be switched over on purpose.')
-    return mine['name']
+    if mine['role'] not in ('unpublished', 'main', 'live'):
+        raise Stop(f"Theme {THEME} ({mine['name']}) is \"{mine['role']}\": not the live theme or a draft, so the job stopped.")
+    return mine['name'] + (' (live)' if mine['role'] in ('main', 'live') else ' (draft)')
 
 
 def staging(folder):
@@ -104,6 +103,9 @@ def check(new, old, accept=False):
     # SKUs (for the site search): one string per row, beside the rows
     if 'skus' in new and not (isinstance(new['skus'], list) and len(new['skus']) == len(new['rows']) and all(isinstance(x, str) for x in new['skus'])):
         bad.append('the SKU list does not line up with the rows')
+    # product types (for "all parts of this type" links): one string per row, beside the rows
+    if 'types' in new and not (isinstance(new['types'], list) and len(new['types']) == len(new['rows']) and all(isinstance(x, str) for x in new['types'])):
+        bad.append('the product type list does not line up with the rows')
     if bad: return bad
     handles = [r[1] for r in new['rows']]
     if len(set(handles)) != len(handles): bad.append('the same product is listed twice')
@@ -159,7 +161,7 @@ def main():
     work = tempfile.mkdtemp(prefix='cx-catalogue-')
     try:
         name = theme_is_draft()
-        print(f'theme: {name} #{THEME} (draft). Reading the store through: {source}', flush=True)
+        print(f'theme: {name} #{THEME}. Reading the store through: {source}', flush=True)
         old = json.load(open(pull(os.path.join(work, 'theme'), HIDE)))
         new_path = staging(os.path.join(work, 'new'))
         report = os.path.join(work, 'fitment-report.txt')
@@ -178,7 +180,7 @@ def main():
         if a.dry_run:
             say(diff + [f"built {new['built']}, read through {source}"], 'Dry run: checks passed, nothing pushed')
             return
-        cli('push', '--theme', THEME, '--nodelete', '--only', FILE, '--path', os.path.join(work, 'new'))
+        cli('push', '--theme', THEME, '--nodelete', '--allow-live', '--only', FILE, '--path', os.path.join(work, 'new'))
         landed = pull(os.path.join(work, 'after'))
         if open(landed, 'rb').read() != open(new_path, 'rb').read(): raise Stop('Pushed, but the copy on the theme is not the one that was built. Run it again.')
         say(diff + [f"built {new['built']}, read through {source}", f'was built {old.get("built")}'], f'Catalogue refreshed on draft theme #{THEME}')

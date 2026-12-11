@@ -52,7 +52,7 @@ CARS = {
     'zn6':     (['Toyota', '86 (ZN6)', 2012, 2021], ['toyota-86-zn6'], ['86_zn6', 'zn6', 'gt86', 'model_86 zn6'], r'\bZN6\b'),
     'supra':   (['Toyota', 'GR Supra (A90)', 2019, 2026], ['toyota-a90-a91-supra'], ['supra_a90', 'a90', 'a91', 'model_supra a90'], r'\bA9[01]\b|GR\s?Supra'),
     'brz':     (['Subaru', 'BRZ (ZD8)', 2022, 2026], ['subaru-brz-zc8'], ['brz_zd8', 'zd8', 'model_brz zd8'], r'\bZD8\b'),
-    'wrxvb':   (['Subaru', 'WRX (VB)', 2022, 2026], [], ['wrx_vb', 'model_vb wrx'], r'\bVB\b[^|]*WRX|WRX[^|]*\bVB\b'),
+    'wrxvb':   (['Subaru', 'Impreza WRX / STI (VB)', 2022, 2026], [], ['wrx_vb', 'model_vb wrx'], r'\bVB\b[^|]*WRX|WRX[^|]*\bVB\b'),
     'model3':  (['Tesla', 'Model 3 (2019–2023)', 2019, 2023], ['tesla-model-3'], ['tesla_model3', 'model3', 'model_model 3'], r'Model\s?3\b'),
     'modely':  (['Tesla', 'Model Y (2020–2024)', 2020, 2024], ['tesla-model-y'], ['tesla_modely', 'modely', 'model_model y'], r'Model\s?Y\b'),
     'ev6':     (['Kia', 'EV6 (CV)', 2022, 2026], ['kia-ev6-cv'], ['kia_ev6', 'ev6'], r'\bEV6\b'),
@@ -69,6 +69,7 @@ CARS = {
 }
 CATS = ['Body kits', 'Performance', 'Exhaust', 'Suspension', 'Brakes', 'Lighting', 'Interior', 'Accessories']
 CAT_RULES = [   # first match wins, checked against type + title + tags
+    ('Accessories', r'mirror folding|folding module'),   # iilumo (11 Dec 2026): folding modules are accessories, even though the store types them "LED BULBS"
     ('Brakes', r'brake|pad|rotor|caliper|\bdisc\b|wear sensor'),
     ('Exhaust', r'exhaust|cat ?back|mid ?pipe|downpipe|muffler|\btips?\b|valvetronic|resonator'),
     ('Suspension', r'coilover|spring|suspension|sway ?bar|strut|camber|control arm|toe arm|link\b|air ?ride|lowering'),
@@ -328,7 +329,7 @@ def main():
         if m and codes[k] and not any(c[0] in set(re.findall(r'[efgu]', m.group(1))) for c in codes[k]): return True
         if not codes[k] or not said or said & codes[k]: return False   # no chassis code to judge by (VA, 911 ...): keep
         return not (models[k] and re.search(models[k], t))
-    rows, skus, report, no_clean, skipped = [], [], {k: [] for k in keys}, [], []
+    rows, skus, types, report, no_clean, skipped = [], [], [], {k: [] for k in keys}, [], []
     for p in prods:
         # not parts: the options app's helper products, shipping protection, and anything with no price (quote-only)
         if re.search(r'_HIDDEN_|shipping protection', p.get('product_type') or '', re.I): continue
@@ -359,11 +360,12 @@ def main():
         if p['handle'] in stock: row.append(stock[p['handle']])   # units on the shelf, None = not tracked; missing = unknown
         rows.append(row)
         # every option's SKU, so a pasted SKU finds its product in the site search
+        types.append((p.get('product_type') or '').strip())   # Shopify product type, e.g. "Hood / Bonnet"
         skus.append(' '.join(dict.fromkeys(str(x.get('sku') or '').strip() for x in p['variants'] if str(x.get('sku') or '').strip())))
         for i in fits: report[keys[i]].append(p['title'])
     # written in one move, and only now that everything was read: a build that stops half way leaves the old file alone
     with open(a.out + '.part', 'w') as f:
-        json.dump({'cats': CATS, 'veh': keys, 'cdn': CDN, 'rows': rows, 'skus': skus, 'built': datetime.now(ZoneInfo(SHOP_TZ)).strftime('%Y-%m-%d %H:%M')}, f, separators=(',', ':'))
+        json.dump({'cats': CATS, 'veh': keys, 'cdn': CDN, 'rows': rows, 'skus': skus, 'types': types, 'built': datetime.now(ZoneInfo(SHOP_TZ)).strftime('%Y-%m-%d %H:%M')}, f, separators=(',', ':'))
     os.replace(a.out + '.part', a.out)
     print('catalogue rows:', len(rows), file=sys.stderr)
     if a.report:

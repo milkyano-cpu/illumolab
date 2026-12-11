@@ -795,10 +795,10 @@ window.PAGES = {
  },
  "autowatch-ghost-ii-immobiliser": {
   "group": "Services",
-  "title": "Ghost II immobiliser",
+  "title": "Ghost immobiliser",
   "lead": [
-   "The Ghost II immobiliser is the world’s first aftermarket CAN bus Anti-Theft device. Protect your car from theft like nothing else on the market today.",
-   "Protect your vehicle from key theft, with the Ghost II Premium Immobiliser using the very latest technology for CANbus vehicles. This state of the art immobiliser is a stealth system with no visible PIN pads or remotes but instead uses a unique personalised sequence using existing buttons in your vehicle with 4 – 26 possible combinations. Even if a thief were to steal your car key, they wouldn’t be able to start your car!",
+   "The Ghost immobiliser is the world’s first aftermarket CAN bus Anti-Theft device. Protect your car from theft like nothing else on the market today.",
+   "Protect your vehicle from key theft, with the Ghost Premium Immobiliser using the very latest technology for CANbus vehicles. This state of the art immobiliser is a stealth system with no visible PIN pads or remotes but instead uses a unique personalised sequence using existing buttons in your vehicle with 4 – 26 possible combinations. Even if a thief were to steal your car key, they wouldn’t be able to start your car!",
    "The Ghost protects your car from key-cloning, hacking, and even key theft. The only way a thief could take a Ghost protected car is by physically towing it away, even then they will never be able to drive it! The Ghost has no key fobs or LED indications to give away its location. The Ghost uses the buttons in your vehicle such as those on the steering wheel, door panels or centre console, to allow you to make a unique, changeable, PIN code sequence that must first be entered before you can drive your car. Just like your credit card but you can make your car PIN even safer by making it up to 20 presses long!"
   ],
   "img": (window.cx.assets + "cx-pages-ghost.jpg"),
@@ -816,7 +816,7 @@ window.PAGES = {
     "No radio signals to scan"
    ]
   ],
-  "book": "Ghost II immobiliser",
+  "book": "Ghost immobiliser",
   "sections": [
    {
     "h": "Features",
@@ -885,20 +885,20 @@ window.PAGES = {
     "h": "Questions",
     "faq": [
      [
-      "What is the Ghost II Immobiliser?",
-      "<p>The Ghost II is an advanced, hidden immobiliser system that prevents your vehicle from being driven away without your unique PIN-sequence. It acts as an additional invisible layer of security on top of your factory system.</p>"
+      "What is the Ghost Immobiliser?",
+      "<p>The Ghost Immobiliser is an advanced, hidden immobiliser system that prevents your vehicle from being driven away without your unique PIN-sequence. It acts as an additional invisible layer of security on top of your factory system.</p>"
      ],
      [
-      "How does the Ghost II work?",
-      "<p>Ghost II uses your vehicle’s existing electronic buttons (e.g., steering wheel, window switches, dash buttons) to create a custom PIN-code sequence. The vehicle will not start or move until this sequence is correctly entered.</p>"
+      "How does the Ghost Immobiliser work?",
+      "<p>Ghost Immobiliser uses your vehicle’s existing electronic buttons (e.g., steering wheel, window switches, dash buttons) to create a custom PIN-code sequence. The vehicle will not start or move until this sequence is correctly entered.</p>"
      ],
      [
       "Is it detectable by thieves?",
-      "<p>No. The Ghost II operates silently with no key fobs, LEDs, or wireless signals. It’s completely concealed within the vehicle, making it extremely difficult for thieves to locate or bypass.</p>"
+      "<p>No. The Ghost Immobiliser operates silently with no key fobs, LEDs, or wireless signals. It’s completely concealed within the vehicle, making it extremely difficult for thieves to locate or bypass.</p>"
      ],
      [
       "Does it affect my vehicle’s warranty?",
-      "<p>No. When professionally installed, the Ghost II does not interfere with your vehicle's wiring or diagnostics, meaning your warranty remains unaffected.</p>"
+      "<p>No. When professionally installed, the Ghost Immobiliser does not interfere with your vehicle's wiring or diagnostics, meaning your warranty remains unaffected.</p>"
      ],
      [
       "What happens if I forget my PIN code?",
@@ -909,36 +909,36 @@ window.PAGES = {
       "<p>Yes. You can update your PIN sequence at any time following the instructions provided with the system.</p>"
      ],
      [
-      "Does the Ghost II use radio signals or Bluetooth?",
+      "Does the Ghost Immobiliser use radio signals or Bluetooth?",
       "<p>No. The system is entirely hard-wired and does not emit any detectable signals, making it resistant to signal-relay attacks and key-cloning methods.</p>"
      ],
      [
-      "Will the Ghost II interfere with my vehicle’s electronics?",
+      "Will the Ghost Immobiliser interfere with my vehicle’s electronics?",
       "<p>No. It integrates cleanly with your vehicle’s CAN-Bus system and does not modify or hack into factory modules.</p>"
      ],
      [
-      "Can I still use remote start with the Ghost II?",
-      "<p>Yes - depending on the vehicle. The Ghost II has specific modes that allow remote start systems to function while maintaining security. We will advise based on your setup.</p>"
+      "Can I still use remote start with the Ghost Immobiliser?",
+      "<p>Yes - depending on the vehicle. The Ghost Immobiliser has specific modes that allow remote start systems to function while maintaining security. We will advise based on your setup.</p>"
      ],
      [
       "What happens when the car goes in for servicing?",
-      "<p>The Ghost II has a special service/valet mode that lets technicians work on your vehicle without needing your PIN code. You can activate and deactivate this mode easily.</p>"
+      "<p>The Ghost Immobiliser has a special service/valet mode that lets technicians work on your vehicle without needing your PIN code. You can activate and deactivate this mode easily.</p>"
      ],
      [
       "Is it compatible with my car?",
-      "<p>The Ghost II supports a large range of makes and models including Audi, BMW, Mercedes, VW, Ford, Hyundai, Kia, Mazda, and many more. Get in touch with us and we can confirm compatibility for your specific vehicle.</p>"
+      "<p>The Ghost Immobiliser supports a large range of makes and models including Audi, BMW, Mercedes, VW, Ford, Hyundai, Kia, Mazda, and many more. Get in touch with us and we can confirm compatibility for your specific vehicle.</p>"
      ],
      [
-      "How secure is the Ghost II compared to factory security?",
-      "<p>Factory systems alone are vulnerable to relay attacks, key cloning, and OBD port programming. The Ghost II adds a completely independent security layer that prevents the engine from starting even if thieves have your keys.</p>"
+      "How secure is the Ghost Immobiliser compared to factory security?",
+      "<p>Factory systems alone are vulnerable to relay attacks, key cloning, and OBD port programming. The Ghost Immobiliser adds a completely independent security layer that prevents the engine from starting even if thieves have your keys.</p>"
      ],
      [
-      "Where is the Ghost II installed?",
+      "Where is the Ghost Immobiliser installed?",
       "<p>For security reasons, we do not reveal the exact location. It is hidden within the vehicle’s wiring, making it nearly impossible to find.</p>"
      ],
      [
-      "What warranty does the Ghost II come with?",
-      "<p>The Ghost II includes a 2 year manufacturer's warranty. We offer a lifetime installation warranty.</p>"
+      "What warranty does the Ghost Immobiliser come with?",
+      "<p>The Ghost Immobiliser includes a 2 year manufacturer's warranty. We offer a lifetime installation warranty.</p>"
      ]
     ]
    }
@@ -1858,4 +1858,175 @@ window.SERVICE_LP = {
    ["What does the backup battery do?", "It keeps the dash cam powered without relying on your car's battery, for much longer parking mode times."]
   ]
  }
+};
+
+// Ghost immobiliser: the store page /pages/autowatch-ghost-ii-immobiliser in the service landing page design (replaces projector retrofit)
+window.PAGES['autowatch-ghost-ii-immobiliser'] = Object.assign({"group": "Services", "title": "Ghost immobiliser", "lead": ["The world's first aftermarket CAN bus anti-theft device. Even with your key, a thief can't start your car.", "Sold and fitted in-store only. Tell us your car and we'll quote it and book you in."], "facts": [["CAN bus", "Talks to your ECU, no fobs"], ["PIN code", "Entered on your steering wheel buttons"], ["Undetectable", "No radio signals to scan"]], "book": "Ghost immobiliser install", "sections": []}, { img: window.cx.assets + 'cx-s-ghost.jpg' });
+window.SERVICE_LP['autowatch-ghost-ii-immobiliser'] = {
+ "name": "Ghost immobiliser",
+ "kick": "Your keys aren't enough",
+ "line": "The Autowatch Ghost Immobiliser. No PIN, no start, even with your keys.",
+ "from": "Quoted on your car, fitted in-store",
+ "intro": [
+  "Stop key theft cold.",
+  "The Ghost Immobiliser is a hidden CAN bus immobiliser. It talks to your car's ECU, so the engine won't start until your own PIN is entered on buttons already in your car. No fobs, no lights, nothing to find."
+ ],
+ "points": [
+  [
+   "Beats key cloning",
+   "Relay attacks, cloned keys and OBD reprogramming can't start the car."
+  ],
+  [
+   "Your own PIN",
+   "Up to 20 presses on your car's own buttons. Change it any time."
+  ],
+  [
+   "Invisible",
+   "No fobs, no lights, no radio signal. We never say where it sits."
+  ],
+  [
+   "Service mode",
+   "Workshops can drive the car without your PIN."
+  ]
+ ],
+ "incl": {
+  "h": "Included",
+  "list": [
+   "Autowatch Ghost Immobiliser unit",
+   "Hidden install at our Keysborough lab",
+   "Emergency override card with QR reset code",
+   "2 year manufacturer's warranty",
+   "Lifetime installation warranty"
+  ]
+ },
+ "time": "Sold and fitted in-store only, quoted on your car",
+ "faq": [
+  [
+   "What is the Ghost immobiliser?",
+   "A hidden immobiliser that stops your car being driven away without your own PIN sequence. It adds an invisible layer of security on top of your factory system."
+  ],
+  [
+   "How does it work?",
+   "It uses buttons already in your car (steering wheel, window switches, dash) for a PIN sequence. The car will not start or move until the sequence is entered."
+  ],
+  [
+   "Can thieves find it?",
+   "No. There are no key fobs, LEDs or wireless signals, and it is hidden in the car's wiring. For security, we never reveal where it is fitted."
+  ],
+  [
+   "Does it affect my car's warranty?",
+   "No. Professionally installed, it does not interfere with your car's wiring or diagnostics."
+  ],
+  [
+   "What if I forget my PIN?",
+   "You get an emergency override and a card with a unique QR code to reset your PIN safely."
+  ],
+  [
+   "Can I change my PIN later?",
+   "Yes, any time, following the instructions that come with the system."
+  ],
+  [
+   "Does it use radio signals or Bluetooth?",
+   "No. It is hard-wired and gives off no signal, so relay attacks and key cloning can't beat it."
+  ],
+  [
+   "Will it interfere with my car's electronics?",
+   "No. It works with your car's CAN bus and does not modify factory modules."
+  ],
+  [
+   "Can I still use remote start?",
+   "Depending on the car, yes. The Ghost Immobiliser has modes that let remote start work while keeping the car secure. We will advise on your setup."
+  ],
+  [
+   "What happens when the car is serviced?",
+   "Service (valet) mode lets technicians work on the car without your PIN. You turn it on and off yourself."
+  ],
+  [
+   "Will it fit my car?",
+   "It supports a large range of makes, including Audi, BMW, Mercedes, VW, Ford, Hyundai, Kia and Mazda. Tell us your car and we will confirm."
+  ],
+  [
+   "How does it compare with factory security?",
+   "Factory systems can be beaten by relay attacks, key cloning and OBD programming. The Ghost Immobiliser is an independent layer that stops the engine starting, even if thieves have your keys."
+  ],
+  [
+   "What warranty does it have?",
+   "A 2 year manufacturer's warranty, plus our lifetime installation warranty."
+  ]
+ ]
+};
+
+// Custom underglow: service landing page + home card (James, 10 Dec). Facts from the store's own /pages/custom-underglow; photo is the GR86 from the Google reviews.
+window.PAGES['custom-underglow'].img = window.cx.assets + 'cx-s-underglow.jpg';
+window.SERVICE_LP['custom-underglow'] = {
+ "name": "Custom underglow",
+ "kick": "Made for your car",
+ "line": "RGBW underglow, made from scratch for your car. Not a universal kit.",
+ "from": "From $1,399, supplied and installed",
+ "intro": [
+  "Not a kit slapped on the bottom.",
+  "Our custom underglow is made from scratch for your car: front, sides and rear, with brackets made where needed. Show modes and start-up animations run from your phone."
+ ],
+ "points": [
+  [
+   "Made for your car",
+   "RGBW flow LED strips made to fit, brackets included if needed."
+  ],
+  [
+   "App controlled",
+   "Show modes and animations from your phone."
+  ],
+  [
+   "Start-up animations",
+   "Can play when you unlock or start the car."
+  ],
+  [
+   "Kill switch",
+   "Fitted as standard, with waterproof connectors."
+  ]
+ ],
+ "incl": {
+  "h": "Included in the price",
+  "extra_h": "Extras and wiring options",
+  "extra_note": "Ask us when you book.",
+  "list": [
+   "Front, sides and rear (not including spats)",
+   "RGBW flow LED strips made for your car, brackets if required",
+   "2 channels",
+   "Kill switch installed",
+   "Waterproof connectors",
+   "Customisable show modes",
+   "Controlled with a mobile phone app",
+   "Start-up and shut-down animations"
+  ],
+  "extra": [
+   "Rear spats",
+   "Start-up animation on remote unlock",
+   "Wired to brake",
+   "Wired to signal lights"
+  ]
+ },
+ "time": "Quoted on your car",
+ "shop": {
+  "h": "Underglow parts in store",
+  "match": "underglow"
+ },
+ "faq": [
+  [
+   "How much does it cost?",
+   "Pricing starts at $1,399, supplied and installed. The final price depends on your car and the extras you pick."
+  ],
+  [
+   "Is it a universal kit?",
+   "No. It is made from scratch for your car, including brackets if required."
+  ],
+  [
+   "What is included?",
+   "Front, sides and rear (not the rear spats), RGBW flow LED strips, 2 channels, a kill switch, waterproof connectors, and phone app control with show modes and start-up and shut-down animations."
+  ],
+  [
+   "Can it be wired to my brakes or indicators?",
+   "Yes. It can be wired to the brakes or the signal lights, or to play the start-up animation when you unlock with the remote."
+  ]
+ ]
 };

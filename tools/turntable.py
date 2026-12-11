@@ -20,17 +20,39 @@ from PIL import Image
 FF = os.environ.get('FFMPEG') or 'ffmpeg'
 
 
-def whiten(a):  # studio background (~250) to pure white
-    return np.clip(a * 255 / 246, 0, 255)
+def whiten(a):
+    """Studio background to pure white. The backdrop level is measured per row from the left and right edges
+    (renders vary: the M2 was ~246, the M4 ~215-228 with a brighter floor), and only the bright end is lifted,
+    so the car's own colours and the contact shadow stay as they are."""
+    a = np.asarray(a, float)
+    W = a.shape[1]; e = max(4, W // 14)
+    k = max(3, a.shape[0] // 40)
+    def side(cols):   # backdrop colour per row along one edge, smoothed down the frame
+        b = np.median(cols, axis=1)
+        return np.array([np.convolve(np.pad(b[:, c], k, mode='edge'), np.ones(2 * k + 1) / (2 * k + 1), 'valid') for c in range(3)]).T
+    L, R = side(a[:, :e]), side(a[:, -e:])
+    x = np.linspace(0, 1, W)[None, :, None]
+    bg = np.clip(L[:, None, :] * (1 - x) + R[:, None, :] * x, 150, 255)   # (H, W, 3): blends left edge to right edge
+    lum = a.mean(axis=2, keepdims=True); bl = bg.mean(axis=2, keepdims=True)
+    t = np.clip((lum - 120) / np.maximum(bl - 120, 1), 0, 1) ** 1.5
+    return np.clip(a * (1 + (255 / bg - 1) * t) + 0.5, 0, 255)
 
 
-def clean_floor(img):
+def clean_floor(img, box=None):
     """Keep the car and its shadow; turn everything else pure white (removes floor rings or marks the render adds)."""
     from PIL import ImageFilter
     a = np.asarray(img).astype(float)
     m = Image.fromarray(((a.min(axis=2) < 236) * 255).astype('uint8'))
     small = m.resize((m.width // 4, m.height // 4), Image.BILINEAR).point(lambda v: 255 if v > 60 else 0)
     solid = small.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))      # thin lines vanish
+    if False and box is not None:   # (disabled: splits white cars) keep only the patch joined to the car (loose grey corners of the render's backdrop go)
+        from PIL import ImageDraw
+        sa = np.asarray(solid); cy, cx = int((box[1] + box[3]) / 8), int((box[0] + box[2]) / 8)
+        ys, xs = np.where(sa[max(0, cy - 40):cy + 40, max(0, cx - 80):cx + 80] > 0)
+        if len(ys):
+            seed = (int(xs[len(xs) // 2]) + max(0, cx - 80), int(ys[len(ys) // 2]) + max(0, cy - 40))
+            ImageDraw.floodfill(solid, seed, 128)
+            solid = solid.point(lambda v: 255 if v == 128 else 0)
     keep = solid.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(3))    # soft margin round car + shadow
     keep = np.asarray(keep.resize(img.size, Image.BILINEAR)).astype(float)[..., None] / 255
     return Image.fromarray((a * keep + 255 * (1 - keep)).clip(0, 255).astype('uint8'))
@@ -85,6 +107,8 @@ def orbit_fit(v, harmonics):
 def find_stops(video, dur, tmp):
     """Exact times of the 8 arrow stops: the start view (t=0), dead-on front, exact side, dead-on rear, exact other side,
     and the three-quarter views half-way between them. Straight-on = most mirror-symmetric; side = longest outline."""
+    if os.environ.get('TT_STOPS'):   # all 8 stop times set by hand (cars that turn at an uneven speed)
+        return [float(x) for x in os.environ['TT_STOPS'].split(',')]
     d = os.path.join(tmp, 'dense'); os.makedirs(d, exist_ok=True)
     subprocess.run([FF, '-v', 'error', '-y', '-i', video, '-vf', 'fps=20,scale=640:-1', f'{d}/d%03d.png'], check=True)
     fs = sorted(f for f in os.listdir(d) if f.endswith('.png'))
@@ -98,11 +122,24 @@ def find_stops(video, dur, tmp):
     sym, wid, red = map(np.array, (sym, wid, red)); n = len(fs); t = np.arange(n) / 20
     def peak(arr, lo, hi):
         i0, i1 = int(lo * 20), int(hi * 20); return t[i0 + int(np.argmax(arr[i0:i1]))]
-    half = dur / 2
-    a1 = peak(sym, 0.3, half); a2 = peak(sym, a1 + dur * .3, min(dur - .3, a1 + dur * .7))   # the two straight-on views
-    front, rear = (a1, a2) if red[int(a1 * 20)] < red[int(a2 * 20)] else (a2, a1)
-    s1 = peak(wid, min(front, rear) + .3, max(front, rear) - .3)                               # side between them
-    s2 = peak(np.concatenate([wid, wid]), max(front, rear) + .3, min(front, rear) + dur - .3) % dur  # side across the loop
+    # straight-on views = the best-matching pair of mirror-symmetric moments, roughly half a turn apart (any speed);
+    # the side views = the longest outline between them, on each half of the turn
+    k = max(1, int(.15 * 20))
+    sm = np.convolve(np.pad(sym, k, mode='wrap'), np.ones(2 * k + 1) / (2 * k + 1), 'valid')
+    loc = [i for i in range(n) if sm[i] >= sm[max(0, i - 6):i + 7].max() and .2 < t[i] < dur - .2]
+    best = None
+    for i in loc:
+        for j in loc:
+            if j > i and .3 * dur <= t[j] - t[i] <= .7 * dur:
+                sc = sm[i] + sm[j]
+                if best is None or sc > best[0]: best = (sc, t[i], t[j])
+    if best is None: best = (0, peak(sym, .2, dur / 2), peak(sym, dur / 2, dur - .2))
+    _, st1, st2 = best
+    sd1 = peak(wid, st1 + .2, st2 - .2)
+    w2 = np.concatenate([wid, wid]); sd2 = peak(w2, st2 + .2, st1 + dur - .2) % dur
+    front, rear, s1, s2 = st1, st2, sd1, sd2
+    if os.environ.get('TT_KEYS'):   # manual override: front,rear,side1,side2 times in seconds (when a white car hides its outline)
+        front, rear, s1, s2 = [float(x) for x in os.environ['TT_KEYS'].split(',')]
     key = sorted([0.0, front, rear, s1, s2])
     stops = []
     for i, k in enumerate(key):                       # three-quarter stops half-way between neighbours (start view is already one)
@@ -173,7 +210,19 @@ def main():
     shifted = []
     for k, f in enumerate(frames):
         dx, dy = int(round(TX - cx[k])), int(round(FLOOR - gy[k]))
-        im = clean_floor(Image.fromarray(whiten(f).astype('uint8')))
+        im = clean_floor(Image.fromarray(whiten(f).astype('uint8')), boxes[k])
+        b = boxes[k]; pad_x = (b[2] - b[0]) * .04   # anything outside the car's outline (render edge streaks, grey corners) goes white
+        xx = np.arange(W)[None, :, None].astype(float)
+        keep = np.clip(np.minimum(xx - (b[0] - 1.5 * pad_x), (b[2] + 1.5 * pad_x) - xx) / max(pad_x, 1), 0, 1)
+        yy = np.arange(H)[:, None, None].astype(float); pad_y = (b[3] - b[1]) * .05
+        keep = keep * np.clip((yy - (b[1] - 1.5 * pad_y)) / max(pad_y, 1), 0, 1)
+        ia = np.asarray(im).astype(float); im = Image.fromarray((ia * keep + 255 * (1 - keep)).clip(0, 255).astype('uint8'))
+        if os.environ.get('TT_HARDWHITE'):   # coloured cars only: pale neutral grey above the floor line (backdrop patches) goes white
+            th = float(os.environ['TT_HARDWHITE']); ia = np.asarray(im).astype(float)
+            neutral = (ia.max(axis=2) - ia.min(axis=2)) < 14
+            g = np.clip((ia.min(axis=2) - th) / 15, 0, 1) * neutral
+            g[int(b[3] - (b[3] - b[1]) * .12):] = 0
+            im = Image.fromarray((ia * (1 - g[..., None]) + 255 * g[..., None]).clip(0, 255).astype('uint8'))
         c = Image.new('RGB', (W, H), (255, 255, 255)); c.paste(im, (dx, dy))
         b = boxes[k]; shifted.append((c, [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy]))
     # one shared crop with even margins around the widest/tallest view

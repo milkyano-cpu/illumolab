@@ -211,7 +211,7 @@
     "mclaren-720s": ["McLaren", "720S", 0, 0, null],
     "mclaren-mp4-12c": ["McLaren", "MP4-12C", 0, 0, null],
     "mclaren-gt": ["McLaren", "GT", 0, 0, null],
-    a45: ["Mercedes-Benz", "A-Class (W177)", 2019, 2026, null],
+    a45: ["Mercedes-Benz", "A Class (W177)", 2019, 2026, null],
     "mercedes-benz-a-class-w176": ["Mercedes-Benz", "A Class (W176)", 2013, 2018, null],
     "mercedes-benz-c-class-w205": ["Mercedes-Benz", "C Class (W205)", 2014, 2021, null],
     "mercedes-benz-c-class-w204": ["Mercedes-Benz", "C Class (W204)", 2007, 2013, null],
@@ -254,7 +254,7 @@
     brz: ["Subaru", "BRZ (ZD8)", 2022, 2026, null],
     "subaru-brz-zc6": ["Subaru", "BRZ (ZC6)", 2011, 2021, null],
     "subaru-levorg-vm": ["Subaru", "Levorg (VM)", 2016, 2018, null],
-    wrxvb: ["Subaru", "WRX (VB)", 2022, 2026, null],
+    wrxvb: ["Subaru", "Impreza WRX / STI (VB)", 2022, 2026, null],
     "subaru-impreza-wrx-sti-vn": ["Subaru", "Impreza WRX / STI (VN)", 2022, 2026, null],
     "subaru-impreza-wrx-sti-va": ["Subaru", "Impreza WRX / STI (VA)", 2014, 2021, null],
     "subaru-impreza-wrx-sti-ge-gh": ["Subaru", "Impreza WRX / STI (GE/GH)", 2008, 2011, null],
@@ -325,7 +325,7 @@
     ['Body kit fitment', 'Body kits', 'Test fit, paint match, install', 's-bodykit.jpg', null],
     ['Exhaust install', 'Exhaust', 'Cat back, midpipe, valve control', 's-exhaust.jpg', 200],
     ['Suspension install', 'Suspension', 'Springs, coilovers, air + alignment', 's-suspension.jpg', null],
-    ['Caliper respray', 'Brakes', 'Any colour, decals optional', 's-exhaust.jpg', null]
+    ['Caliper respray', 'Brakes', 'Any colour, decals optional', 's-caliper.jpg', null]
   ].map(([title, cat, sub, img, from], i) => ({ id: 'i' + i, brand: 'iilumolab install', title, cat, sub, img, price: from, from: from != null, fits: '*' }));
 
   // Services: custom work the lab does that isn't a part (body kit / exhaust / suspension installs are just fitting, which the lab does for every part)
@@ -649,7 +649,7 @@
     return { turntable: true, size: [2926, 1645], parts: M2.parts, zero: Number(Object.keys(KEY).find(k => KEY[k] === 0) || 0),
       frames: B.map((b, k) => { const i = KEY[k], kf = i != null ? M2.frames[i] : null;
         const spots = kf ? kf[3].map(([p, u, v]) => [p, kf[2] ? 1 - u : u, v]) : [];
-        return [`360/m2/v10-t${String(k).padStart(2, '0')}.jpg`, [2926, 1645, ...b], 0, spots, i != null]; }) };
+        return [`360/m2/v12-t${String(k).padStart(2, '0')}.jpg`, [2926, 1645, ...b], 0, spots, i != null]; }) };
   })();
   // TURNTABLE M2_TURN end
   const VIEWS = { m2g87: M2_TURN, gr86: GR86, brz: GR86 };
