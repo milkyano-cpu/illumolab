@@ -121,7 +121,7 @@ def find_stops(video, dur, tmp):
         wid.append((x1 - x0) / max(1, y1 - y0)); red.append(((a[..., 0] > 140) & (a[..., 1] < 70) & (a[..., 2] < 70)).sum())
     sym, wid, red = map(np.array, (sym, wid, red)); n = len(fs); t = np.arange(n) / 20
     def peak(arr, lo, hi):
-        i0, i1 = int(lo * 20), int(hi * 20); return t[i0 + int(np.argmax(arr[i0:i1]))]
+        i0, i1 = int(lo * 20), min(len(arr), int(hi * 20)); return (i0 + int(np.argmax(arr[i0:i1]))) / 20   # arr may be the doubled (wrap-around) list
     # straight-on views = the best-matching pair of mirror-symmetric moments, roughly half a turn apart (any speed);
     # the side views = the longest outline between them, on each half of the turn
     k = max(1, int(.15 * 20))

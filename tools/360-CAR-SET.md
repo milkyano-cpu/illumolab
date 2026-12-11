@@ -96,3 +96,15 @@ if the front, side and rear references were shot from different heights, Seedanc
   then the video needs no badge patching.
 - Prompt: the M2 orbit wording plus "the camera height and its slight downward angle never change".
   Do NOT say "turntable" or "car turns in place": that gave a grey studio with a disc on the floor.
+
+## Level re-renders (11-12 Dec 2026)
+James: every car except the M2 G87 and M3 G80 bobbed. Redoing all of them the M3 v6 way, as v5:
+- Start image: the car's own t00 plus the M3 v6 t00 as the camera-height reference (gpt image, 1:1, high).
+- Front, side and rear references are made FROM that start image ("camera only moved around the car on a level circle").
+- Rear plate reference: use the car's OWN old rear frame (v4 t30). The M3 rear made the M2 F87 and GR86 copy M3 tail lights.
+- Kit parts (wings, splitters) must come from the real Zero Offset photos (cx-360-<key>-f0..f4). The M4 v3/v4 had a chunky made-up wing; the real one is a slim wing on thin swan-neck stands.
+- Padding: pad219.py (crop 1024x600 round the car, white 1400x600 canvas), push as a temp cx-bf-L<key>-start219.jpg, delete those afterwards.
+- turntable.py: if a side view lands at the very end of the clip, set `TT_KEYS=front,rear,side1,side2` by hand from the frames sheet.
+- Done as v5: M4 G82 (real wing), GT-R, Supra, M2 F87, GR86, 86 ZN6, BRZ, Stinger (2nd try: spell out "front, side, rear, OTHER side, back to front" or it skips a side).
+- WRX VB render only turned ~200 degrees (stays on v4 for now; references are ready: start a4c2f41d, refs ce1e9c47 c72ea0f7 d162b9ae).
+- Still to do (needs credits, about 93 each): wrxvb (re-render only, ~87), model3, ctr, s3, gti8, golfr7, rs3, z370, ev6, focusrs, modely, a45.
